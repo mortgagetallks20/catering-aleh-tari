@@ -1,0 +1,106 @@
+/* =========================================================
+   בריוש – עמוד הזמנה (נטען אחרי styles.css)
+   ========================================================= */
+.order-page { padding-bottom: 5.5rem; background: var(--cream); }
+
+/* ---------- Header: לוגו במרכז ---------- */
+.o-header { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 6px 22px -16px rgba(90, 58, 34, .45); }
+.o-header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: .45rem 0 .35rem; }
+.o-logo img { height: 64px; width: auto; display: block; }
+.o-back { justify-self: start; display: inline-flex; align-items: center; gap: .15rem; color: var(--brown); text-decoration: none; font-size: .9rem; font-weight: 500; }
+.o-back svg { width: 20px; height: 20px; }
+.o-contact { justify-self: end; display: flex; align-items: center; gap: .6rem; }
+.o-phone { color: var(--brown); text-decoration: none; font-weight: 500; direction: ltr; font-size: .95rem; }
+.o-wa { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--whatsapp); color: #fff; }
+.o-wa svg { width: 22px; height: 22px; }
+
+/* ---------- בר קטגוריות ---------- */
+.o-cats { padding: 0 1rem .6rem; }
+.o-cats-track {
+  display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; width: min(860px, 100%); margin: 0 auto;
+  background: var(--cream-2); border: 1px solid var(--line); border-radius: 999px; padding: .3rem;
+}
+.o-cats-track::-webkit-scrollbar { display: none; }
+.o-cats-track a {
+  flex: 1 0 auto; text-align: center; white-space: nowrap; text-decoration: none; color: var(--brown);
+  font-family: var(--serif); font-weight: 700; font-size: 1.05rem; padding: .5rem 1.1rem; border-radius: 999px; transition: background .2s, color .2s;
+}
+.o-cats-track a.active { background: var(--brown); color: #fff; }
+
+/* ---------- סקשנים ---------- */
+.o-main { width: min(860px, 100% - 2rem); }
+.o-section { scroll-margin-top: 150px; padding-top: 2rem; }
+.o-section h2 { text-align: center; font-size: clamp(1.7rem, 5vw, 2.3rem); margin-bottom: .2em; }
+.o-sub { text-align: center; color: var(--muted); margin: 0 0 .5rem; font-size: .95rem; }
+.o-section h2::after { content: ""; display: block; width: 56px; height: 2px; background: var(--gold); margin: .45em auto 0; border-radius: 2px; }
+.o-list { margin-top: 1rem; border-top: 1px solid var(--line); }
+
+/* ---------- שורת מנה ---------- */
+.o-item { display: grid; grid-template-columns: 116px 1fr; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.o-thumb { width: 116px; height: 96px; border-radius: 14px; overflow: hidden; }
+.o-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.o-ph { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: .1rem; }
+.o-ph span { font-size: 2.1rem; line-height: 1; }
+.o-ph small { font-size: .68rem; color: var(--muted); }
+.o-info { min-width: 0; display: flex; flex-direction: column; }
+.o-top { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.o-top h3 { font-size: 1.2rem; margin: 0; color: var(--crust); }
+.o-price { flex: none; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.o-tag { font-family: Heebo, sans-serif; font-size: .7rem; font-weight: 500; color: #3d6b2a; background: #e3f0d9; padding: .1rem .45rem; border-radius: 999px; vertical-align: middle; }
+.o-info p { margin: .3rem 0 .55rem; color: #4d3a2c; font-size: .92rem; line-height: 1.5; }
+
+.o-bases { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem; }
+.o-bases button {
+  font: inherit; font-size: .8rem; padding: .28rem .7rem; border-radius: 999px; cursor: pointer;
+  background: var(--paper); color: var(--brown); border: 1px solid var(--line);
+}
+.o-bases button[aria-checked="true"] { background: var(--gold-soft); border-color: var(--gold); font-weight: 700; }
+
+.o-ctrl { margin-top: auto; align-self: flex-end; }
+.o-add {
+  font: inherit; font-weight: 700; font-size: .9rem; color: var(--crust); background: transparent; cursor: pointer;
+  border: 1.5px solid var(--brown); border-radius: 999px; padding: .35rem 1.4rem;
+}
+.o-add:hover { background: var(--brown); color: #fff; }
+.o-qty { min-height: 36px; padding: 2px; gap: .9rem; }
+.o-qty button { width: 30px; height: 30px; font-size: 1rem; }
+
+.o-soon { text-align: center; color: var(--muted); padding: 1.6rem 1rem; }
+.o-soon span { font-size: 2rem; }
+.o-soon p { margin: .3rem 0 0; }
+.o-note { text-align: center; color: var(--muted); font-size: .88rem; margin: 2rem auto 0; max-width: 46ch; }
+
+.o-footer { text-align: center; padding: 2.5rem 1rem 1rem; color: var(--muted); font-size: .9rem; }
+.o-footer img { height: 60px; width: auto; display: block; margin-inline: auto; }
+.o-footer p { margin: .4rem 0 0; }
+
+/* ---------- בר סל תחתון ---------- */
+.o-cartbar {
+  position: fixed; bottom: 0; right: 0; left: 0; z-index: 60; display: flex; align-items: center; gap: .9rem;
+  background: var(--brown); color: #fff; border: 0; font: inherit; cursor: pointer;
+  padding: .9rem max(1.25rem, calc((100% - 860px) / 2)); box-shadow: 0 -10px 30px -18px rgba(46, 28, 14, .6);
+}
+.o-cartbar-count { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
+.o-cartbar-count svg { width: 30px; height: 30px; }
+.o-cartbar-count b { position: absolute; top: -4px; left: -6px; min-width: 20px; height: 20px; border-radius: 999px; background: var(--gold); color: #fff; font-size: .75rem; display: grid; place-items: center; padding: 0 5px; }
+.o-cartbar-text { flex: 1; text-align: right; font-family: var(--serif); font-size: 1.2rem; font-weight: 700; }
+.o-cartbar-go { background: var(--gold); color: #fff; border-radius: 999px; padding: .45rem 1.1rem; font-weight: 700; font-size: .95rem; }
+body:not(.has-items) .o-cartbar-go { opacity: .55; }
+
+.cart-guests { flex-direction: column; align-items: stretch; gap: .35rem; }
+.cart-guests textarea { font: inherit; font-size: 16px; padding: .5rem .75rem; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); resize: vertical; }
+
+@media (max-width: 639px) {
+  .o-header-inner { padding: .35rem 0 .25rem; }
+  .o-logo img { height: 52px; }
+  .o-phone { display: none; }
+  .o-cats { padding: 0 .75rem .5rem; }
+  .o-cats-track a { font-size: .98rem; padding: .45rem .9rem; }
+  .o-section { scroll-margin-top: 128px; padding-top: 1.6rem; }
+  .o-item { grid-template-columns: 96px 1fr; gap: .8rem; padding: 1rem 0; }
+  .o-thumb { width: 96px; height: 84px; }
+  .o-top h3 { font-size: 1.08rem; }
+  .o-info p { font-size: .86rem; }
+  .o-cartbar-text { font-size: 1.05rem; }
+}
+.order-page .toast { bottom: 5.5rem; }

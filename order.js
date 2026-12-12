@@ -1,0 +1,264 @@
+/* =========================================================
+   בריוש – עמוד הזמנה
+   קטגוריות ומנות, סל הזמנה ושליחה בוואטסאפ.
+   [להחלפה] מחירים (price) ותמונות (image) לכל מנה.
+   ========================================================= */
+
+const CONFIG = {
+  whatsappNumber: "972500000000",   // [להחלפה] אותו מספר כמו ב-script.js
+  phoneDisplay: "050-000-0000",     // [להחלפה]
+  phoneHref: "+972500000000",       // [להחלפה]
+  storageKey: "brioche.order.v1",
+};
+
+// סוגי לחם לכריכים
+const BASES = [
+  { id: "bagel",     label: "בייגל" },
+  { id: "sourdough", label: "לחם מחמצת" },
+  { id: "health",    label: "לחם בריאות" },
+];
+
+// סדר הקטגוריות בבר. items ריק = יוצג "בקרוב"
+const CATS = [
+  { id: "salads",     label: "סלטים",        title: "סלטים" },
+  { id: "sandwiches", label: "כריכים",       title: "כריכי בייגל ולחם מחמצת", sub: "כל כריך מגיע לבחירה על בייגל, לחם מחמצת או לחם בריאות" },
+  { id: "brunch",     label: "בראנץ' חלבי",  title: "בראנץ' חלבי" },
+  { id: "fruit",      label: "ירקות ופירות", title: "מגשי ירקות ופירות" },
+];
+
+// image: "images/menu/xxx.jpg" – כשיש תמונה אמיתית. price: מספר בש"ח, או null עד שיעודכן.
+const ITEMS = [
+  // סלטים
+  { id: "s-multigreen", cat: "salads", emoji: "🥗", bg: "#e3f0d9", vegan: true,
+    name: "מולטי גרין",
+    desc: "חסה, רוקט, מלפפון, זוקיני צלוי, ארטישוק, בורגול, כוסברה ואבוקדו טרי, ברוטב שמן זית ולימון." },
+  { id: "s-batata", cat: "salads", emoji: "🍠", bg: "#fbeee4",
+    name: "קראנץ' בטטה",
+    desc: "חסה, עגבנייה, מלפפון, שעועית ירוקה, קרוטונים, תערובת גרעינים, בטטה אפויה וגבינת פטה, ברוטב שמן זית ולימון." },
+  { id: "s-caesar", cat: "salads", emoji: "🥬", bg: "#f2f5df",
+    name: "קיסר",
+    desc: "תערובת חסות, שקדים, בצל סגול, קרוטונים ופרמזן, ברוטב קיסר." },
+  { id: "s-sabich", cat: "salads", emoji: "🍆", bg: "#efe6f3",
+    name: "סביח ישראלי",
+    desc: "חסה, מלפפון, עגבנייה, גרגירי חומוס, בצל סגול, ביצה קשה, חציל אפוי וכוסברה, ברוטב טחינה." },
+  { id: "s-greek", cat: "salads", emoji: "🫒", bg: "#e8f4e0",
+    name: "יווני",
+    desc: "עגבניות שרי, מלפפון, חסה, בצל סגול, פלפל, זיתי קלמטה וגבינה בולגרית, ברוטב פסטו, שמן זית ולימון." },
+  { id: "s-custom", cat: "salads", emoji: "🥙", bg: "#fff4d6",
+    name: "סלט בהרכבה אישית",
+    desc: "בוחרים עד 10 רכיבים וירקות ורוטב לבחירה. את ההרכב כותבים בהערות להזמנה." },
+
+  // כריכים
+  { id: "c-avocado", cat: "sandwiches", emoji: "🥑", bg: "#e3f0d9",
+    name: "אבוקדו ספיישל",
+    desc: "גבינת שמנת, אבוקדו טרי, כוסברה, ביצה קשה ובצל סגול." },
+  { id: "c-tuna", cat: "sandwiches", emoji: "🐟", bg: "#e8f1fb",
+    name: "טונה",
+    desc: "סלט טונה וסלרי, רוקט, עגבניות ובצל סגול ברוטב קיסר." },
+  { id: "c-salmon", cat: "sandwiches", emoji: "🍣", bg: "#fde9e4",
+    name: "סלמון מעושן",
+    desc: "גבינת שמנת, סלמון מעושן, בצל סגול וירקות לבחירה." },
+  { id: "c-sabich", cat: "sandwiches", emoji: "🍆", bg: "#efe6f3",
+    name: "סביח",
+    desc: "חציל קלוי, עגבנייה, בצל, כוסברה, ביצה קשה וטחינה." },
+  { id: "c-portobello", cat: "sandwiches", emoji: "🍄", bg: "#f3ecdf",
+    name: "פורטובלו",
+    desc: "גבינת שמנת כמהין, פטריות פורטובלו צלויות, ריבת בצל, פסטו, רוקט, שמן זית ומלח ים." },
+  { id: "c-caprese", cat: "sandwiches", emoji: "🍅", bg: "#fde9e4",
+    name: "קפרזה",
+    desc: "גבינת שמנת פסטו, עגבניות שרי, מוצרלה, סירופ בלסמי, שמן זית ומלח ים." },
+  { id: "c-fresco", cat: "sandwiches", emoji: "🌿", bg: "#e8f4e0",
+    name: "פרסקו",
+    desc: "גבינת שמנת כמהין, ריבת בצל, רוקט, ביבי מוצרלה, סירופ בלסמי, שמן זית ומלח ים." },
+  { id: "c-balkan", cat: "sandwiches", emoji: "🫑", bg: "#fbeee4",
+    name: "בלקני",
+    desc: "פסטו, גבינה בולגרית, פלפלים קלויים, זיתי קלמטה, רוקט ובצל סגול." },
+  { id: "c-egg", cat: "sandwiches", emoji: "🥚", bg: "#fff4d6",
+    name: "סלט ביצים",
+    desc: "סלט ביצים, רוקט ופלפל קלוי." },
+  { id: "c-cream", cat: "sandwiches", emoji: "🧀", bg: "#f3ecdf",
+    name: "גבינת שמנת",
+    desc: "גבינת שמנת, עגבנייה, שמן זית וזעתר." },
+];
+
+/* ---------- עזרים ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+const BASE_LABEL = Object.fromEntries(BASES.map((b) => [b.id, b.label]));
+const isSandwich = (it) => it.cat === "sandwiches";
+const price = (it) => (it.price ? `₪${it.price}` : "מחיר יעודכן");
+
+/* ---------- מצב: בחירת לחם לכל כריך + סל ---------- */
+const chosenBase = {};               // { itemId: baseId }
+const cart = {
+  lines: {},                         // { "itemId|baseId": qty }
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CONFIG.storageKey) || "{}");
+      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => BY_ID[k.split("|")[0]] && q > 0));
+      $("[data-notes]").value = d.notes || "";
+    } catch { /* ignore */ }
+  },
+  save() {
+    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ lines: this.lines, notes: $("[data-notes]").value })); } catch { /* ignore */ }
+  },
+  key(id) { return isSandwich(BY_ID[id]) ? `${id}|${chosenBase[id] || "bagel"}` : `${id}|`; },
+  qty(key) { return this.lines[key] || 0; },
+  set(key, q) {
+    if (q <= 0) delete this.lines[key]; else this.lines[key] = Math.min(q, 99);
+    this.save(); render();
+  },
+  count() { return Object.values(this.lines).reduce((a, b) => a + b, 0); },
+};
+const lineName = (key) => {
+  const [id, base] = key.split("|");
+  return BY_ID[id].name + (base ? ` (${BASE_LABEL[base]})` : "");
+};
+
+/* ---------- תפריט ---------- */
+function thumb(it) {
+  return it.image
+    ? `<img src="${esc(it.image)}" alt="${esc(it.name)}" loading="lazy">`
+    : `<span class="o-ph" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
+}
+
+function itemRow(it) {
+  const bases = isSandwich(it)
+    ? `<div class="o-bases" role="radiogroup" aria-label="סוג לחם">${BASES.map((b) =>
+        `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join("")}</div>`
+    : "";
+  return `<article class="o-item" data-item="${it.id}">
+    <div class="o-thumb">${thumb(it)}</div>
+    <div class="o-info">
+      <div class="o-top"><h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3><span class="o-price">${price(it)}</span></div>
+      <p>${esc(it.desc)}</p>
+      ${bases}
+      <div class="o-ctrl" data-ctrl="${it.id}"></div>
+    </div>
+  </article>`;
+}
+
+function renderSections() {
+  $("[data-cats]").innerHTML = CATS.map((c, i) =>
+    `<a href="#cat-${c.id}" data-cat-link="${c.id}"${i === 0 ? ' class="active"' : ""}>${c.label}</a>`).join("");
+  $("[data-sections]").innerHTML = CATS.map((c) => {
+    const items = ITEMS.filter((i) => i.cat === c.id);
+    const body = items.length
+      ? items.map(itemRow).join("")
+      : `<div class="o-soon"><span aria-hidden="true">🥐</span><p>המנות בקטגוריה הזו יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`;
+    return `<section class="o-section" id="cat-${c.id}" data-section="${c.id}">
+      <h2>${c.title}</h2>${c.sub ? `<p class="o-sub">${c.sub}</p>` : ""}
+      <div class="o-list">${body}</div>
+    </section>`;
+  }).join("");
+}
+
+function renderControls() {
+  $$("[data-ctrl]").forEach((el) => {
+    const key = cart.key(el.dataset.ctrl);
+    const q = cart.qty(key);
+    el.innerHTML = q
+      ? `<div class="qty-ctrl o-qty"><button type="button" data-dec="${key}" aria-label="הפחתה">−</button><span>${q}</span><button type="button" data-inc="${key}" aria-label="הוספה">+</button></div>`
+      : `<button type="button" class="o-add" data-add="${key}">הוספה</button>`;
+  });
+  $$("[data-base]").forEach((b) => b.setAttribute("aria-checked", (chosenBase[b.dataset.for] || "bagel") === b.dataset.base));
+}
+
+function renderCart() {
+  const entries = Object.entries(cart.lines);
+  $("[data-cart-body]").innerHTML = entries.length
+    ? entries.map(([key, q]) => {
+        const it = BY_ID[key.split("|")[0]];
+        return `<div class="cart-item">
+          <div class="cart-item-emoji" style="background:${it.bg}" aria-hidden="true">${it.emoji}</div>
+          <div class="cart-item-info"><strong>${esc(lineName(key))}</strong><small>${price(it)}</small></div>
+          <div class="qty-ctrl"><button type="button" data-dec="${key}" aria-label="הפחתה">−</button><span>${q}</span><button type="button" data-inc="${key}" aria-label="הוספה">+</button></div>
+        </div>`;
+      }).join("")
+    : `<div class="cart-empty"><span class="big">🥐</span><p>הסל עדיין ריק.<br>בחרו סלטים וכריכים מהתפריט.</p></div>`;
+  $$("[data-send-wa], [data-clear]").forEach((b) => { b.disabled = !entries.length; b.style.opacity = entries.length ? 1 : .5; });
+}
+
+function render() {
+  renderControls();
+  renderCart();
+  const n = cart.count();
+  $("[data-count]").textContent = n;
+  $("[data-cartbar-text]").textContent = n ? `${n} פריטים בסל` : "סל ההזמנה ריק";
+  document.body.classList.toggle("has-items", n > 0);
+}
+
+/* ---------- סל: פתיחה / סגירה ---------- */
+function openCart() {
+  $("[data-cart-overlay]").hidden = false;
+  $("[data-cart-drawer]").classList.add("open");
+  $("[data-cart-drawer]").setAttribute("aria-hidden", "false");
+  document.body.classList.add("no-scroll");
+}
+function closeCart() {
+  $("[data-cart-overlay]").hidden = true;
+  $("[data-cart-drawer]").classList.remove("open");
+  $("[data-cart-drawer]").setAttribute("aria-hidden", "true");
+  document.body.classList.remove("no-scroll");
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("[data-toast]");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+/* ---------- סימון הקטגוריה הפעילה בבר ---------- */
+function initScrollSpy() {
+  const links = Object.fromEntries($$("[data-cat-link]").map((a) => [a.dataset.catLink, a]));
+  const setActive = (id) => {
+    Object.values(links).forEach((a) => a.classList.toggle("active", a === links[id]));
+    links[id].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  };
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.dataset.section); });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  $$("[data-section]").forEach((s) => obs.observe(s));
+}
+
+/* ---------- אתחול ---------- */
+function init() {
+  renderSections();
+  cart.load();
+  render();
+  initScrollSpy();
+
+  $$("[data-wa-link]").forEach((a) => { a.href = `https://wa.me/${CONFIG.whatsappNumber}`; a.target = "_blank"; a.rel = "noopener"; });
+  $$("[data-phone-link]").forEach((a) => { a.href = `tel:${CONFIG.phoneHref}`; });
+  $$("[data-phone-text]").forEach((s) => { s.textContent = CONFIG.phoneDisplay; });
+
+  document.addEventListener("click", (e) => {
+    const base = e.target.closest("[data-base]");
+    if (base) { chosenBase[base.dataset.for] = base.dataset.base; renderControls(); return; }
+    const add = e.target.closest("[data-add]");
+    if (add) { cart.set(add.dataset.add, 1); toast(`נוסף לסל: ${lineName(add.dataset.add)}`); return; }
+    const inc = e.target.closest("[data-inc]");
+    if (inc) { cart.set(inc.dataset.inc, cart.qty(inc.dataset.inc) + 1); return; }
+    const dec = e.target.closest("[data-dec]");
+    if (dec) { cart.set(dec.dataset.dec, cart.qty(dec.dataset.dec) - 1); return; }
+    if (e.target.closest("[data-open-cart]")) { openCart(); return; }
+    if (e.target.closest("[data-close-cart], [data-cart-overlay]")) { closeCart(); return; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
+
+  $("[data-notes]").addEventListener("input", () => cart.save());
+  $("[data-clear]").addEventListener("click", () => { cart.lines = {}; cart.save(); render(); });
+  $("[data-send-wa]").addEventListener("click", () => {
+    let text = "שלום בריוש! אשמח להזמין:\n" +
+      Object.entries(cart.lines).map(([k, q]) => `• ${lineName(k)} × ${q}`).join("\n");
+    const notes = $("[data-notes]").value.trim();
+    if (notes) text += `\n\nהערות: ${notes}`;
+    window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);

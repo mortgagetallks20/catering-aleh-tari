@@ -1,5 +1,5 @@
 /* =========================================================
-   עלה טרי – לוגיקת האתר
+   בריוש – לוגיקת האתר
    ---------------------------------------------------------
    1. CONFIG       – פרטים להחלפה (טלפון, וואטסאפ, שליחת טופס)
    2. נתוני תפריט  – קטגוריות ומנות
@@ -12,10 +12,12 @@ const CONFIG = {
   whatsappNumber: "972500000000",   // [להחלפה] מספר וואטסאפ בפורמט בינלאומי ללא + וללא 0 מוביל
   phoneDisplay: "050-000-0000",     // [להחלפה] טלפון לתצוגה
   phoneHref: "+972500000000",       // [להחלפה] טלפון לחיוג
+  instagramUrl: "",                 // [להחלפה] קישור לעמוד האינסטגרם
+  tiktokUrl: "",                    // [להחלפה] קישור לעמוד הטיקטוק
   // [להחלפה] כתובת לשליחת הטופס (Formspree / Make / Zapier / שרת פנימי).
   // כל עוד ריק – הטופס מציג הודעת הצלחה בלבד ומדפיס את הפנייה לקונסול.
   formEndpoint: "",
-  storageKey: "alehTari.quote.v1",
+  storageKey: "brioche.quote.v1",
 };
 
 /* ---------- 2. נתוני תפריט ---------- */
@@ -98,7 +100,7 @@ const MENU_ITEMS = [
     serves: "מגש · 10 מנות", tags: ["fish", "gf"] },
   { id: "fish-tuna", cat: "fish", emoji: "🥒", bg: "#e8f1fb",
     name: "סלט טונה אדומה ביתי בקערות אישיות",
-    desc: "טונה בשמן זית עם תפוחי אדמה קטנים, ביצה רכה, שעועית ירוקה וזיתים – ניסואז בגרסה של עלה טרי.",
+    desc: "טונה בשמן זית עם תפוחי אדמה קטנים, ביצה רכה, שעועית ירוקה וזיתים – ניסואז בגרסה של בריוש.",
     serves: "10 קערות אישיות", tags: ["fish", "gf"] },
   { id: "fish-labane", cat: "fish", emoji: "🫒", bg: "#eef6e6",
     name: "מגש לבנה, ממרחים וירקות",
@@ -149,7 +151,7 @@ const MENU_ITEMS = [
 const ITEMS_BY_ID = Object.fromEntries(MENU_ITEMS.map((i) => [i.id, i]));
 const INQUIRY_LABELS = {
   private: "אירוע פרטי",
-  company: "אירוע חברה",
+  company: "אירוע עסקי",
   gym: "שיתוף פעולה – חדר כושר / סטודיו",
   trays: "הזמנת מגשים",
 };
@@ -220,6 +222,7 @@ let activeCat = "all";
 
 function renderFilters() {
   const wrap = $("[data-filters]");
+  if (!wrap) return;
   wrap.innerHTML = CATEGORIES.map((c) =>
     `<button type="button" class="filter-btn" role="tab" data-cat="${c.id}" aria-selected="${c.id === activeCat}">${esc(c.label)}</button>`
   ).join("");
@@ -245,6 +248,7 @@ function addControl(id) {
 
 function renderMenu() {
   const grid = $("[data-menu-grid]");
+  if (!grid) return;
   const list = activeCat === "all" ? MENU_ITEMS : MENU_ITEMS.filter((i) => i.cat === activeCat);
   grid.innerHTML = list.map((item, idx) => `
     <article class="menu-card" style="animation-delay:${Math.min(idx, 8) * 40}ms">
@@ -293,9 +297,9 @@ function renderCart() {
   const body = $("[data-cart-body]");
   const entries = Object.entries(quote.items);
   if (!entries.length) {
-    body.innerHTML = `<div class="cart-empty"><span class="big">🌿</span>
+    body.innerHTML = `<div class="cart-empty"><span class="big">🥐</span>
       <p>הרשימה עדיין ריקה.<br>סמנו מנות ומגשים מהתפריט ונכין לכם הצעת מחיר מהירה.</p>
-      <a href="#menu" class="btn btn-outline btn-sm" data-close-cart>למעבר לתפריט</a></div>`;
+      <a href="order.html" class="btn btn-outline btn-sm">למעבר לתפריט</a></div>`;
   } else {
     body.innerHTML = entries.map(([id, q]) => {
       const it = ITEMS_BY_ID[id];
@@ -350,16 +354,15 @@ function fillFormFromQuote() {
     const notes = ta.value.includes(header) ? ta.value.split("\n\n").slice(1).join("\n\n") : ta.value;
     ta.value = header + items + (notes.trim() ? "\n\n" + notes.trim() : "");
   }
-  if (quote.guests && !$("#f-guests").value) $("#f-guests").value = quote.guests;
 }
 
 function formData() {
   return {
     name: $("#f-name").value.trim(),
     phone: $("#f-phone").value.trim(),
-    type: $("#f-type").value,
-    date: $("#f-date").value,
-    guests: $("#f-guests").value,
+    email: $("#f-email").value.trim(),
+    type: (form.querySelector("input[name=type]:checked") || {}).value || "private",
+    guests: quote.guests || "",
     items: $("#f-items").value.trim(),
   };
 }
@@ -372,7 +375,6 @@ function validateForm() {
   if (!/^0\d{8,9}$/.test(d.phone.replace(/\D/g, ""))) {
     errors.push("טלפון תקין"); $("#f-phone").classList.add("invalid");
   }
-  if (!d.type) { errors.push("סוג הפנייה"); $("#f-type").classList.add("invalid"); }
   const box = $("[data-form-error]");
   if (errors.length) {
     box.textContent = `נא למלא: ${errors.join(", ")}`;
@@ -386,11 +388,11 @@ function validateForm() {
 
 function formToText(d) {
   const lines = [
-    "שלום עלה טרי! אשמח לקבל הצעת מחיר 🌿",
+    "שלום בריוש! אשמח לקבל הצעת מחיר 🥐",
     `שם: ${d.name}`,
-    d.phone && `טלפון: ${d.phone}`,
-    d.type && `סוג הפנייה: ${INQUIRY_LABELS[d.type]}`,
-    d.date && `תאריך האירוע: ${d.date.split("-").reverse().join("/")}`,
+    d.phone && `נייד: ${d.phone}`,
+    d.email && `אימייל: ${d.email}`,
+    d.type && `סוג האירוע: ${INQUIRY_LABELS[d.type]}`,
     d.guests && `כמות משתתפים: ${d.guests}`,
     d.items && `\n${d.items}`,
   ];
@@ -413,7 +415,7 @@ async function submitForm(e) {
       });
       if (!res.ok) throw new Error(res.status);
     } else {
-      console.info("[עלה טרי] פנייה חדשה (formEndpoint לא הוגדר):", d);
+      console.info("[בריוש] פנייה חדשה (formEndpoint לא הוגדר):", d);
     }
     track("generate_lead", { inquiry_type: d.type, guests: Number(d.guests) || undefined, items: quote.count() });
     $("[data-form-success]").hidden = false;
@@ -440,7 +442,22 @@ function toast(msg) {
 }
 
 /* ----- אתחול ----- */
+function initHeroVideo() {
+  const v = document.querySelector(".hero video");
+  if (!v) return;
+  if (window.matchMedia("(max-width: 639px)").matches) v.poster = "images/hero-poster-mobile.jpg";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("video[autoplay]").forEach((el) => { el.removeAttribute("autoplay"); el.pause(); });
+  }
+}
+
 function init() {
+  initHeroVideo();
+  // הגעה מעמוד שיתופי הפעולה (?type=company) – סימון "אירוע עסקי" בטופס
+  if (new URLSearchParams(location.search).get("type") === "company") {
+    const r = form && form.querySelector('input[name=type][value="company"]');
+    if (r) r.checked = true;
+  }
   quote.load();
   renderFilters();
   renderMenu();
@@ -448,8 +465,13 @@ function init() {
 
   // פרטי קשר מתוך CONFIG
   $$("[data-config-phone]").forEach((a) => { a.textContent = CONFIG.phoneDisplay; a.href = `tel:${CONFIG.phoneHref}`; });
+  $$("[data-social]").forEach((a) => {
+    const url = a.dataset.social === "instagram" ? CONFIG.instagramUrl : CONFIG.tiktokUrl;
+    if (url) a.href = url;
+  });
+  $$("[data-config-phone-href]").forEach((a) => { a.href = `tel:${CONFIG.phoneHref}`; });
   $$("[data-whatsapp-link]").forEach((a) => {
-    a.href = waUrl("שלום עלה טרי! אשמח לשמוע פרטים על קייטרינג ומגשי אירוח 🌿");
+    a.href = waUrl("שלום בריוש! אשמח לשמוע פרטים על קייטרינג ומאפים 🥐");
     a.target = "_blank"; a.rel = "noopener";
   });
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
@@ -485,8 +507,18 @@ function init() {
     if (t.closest("[data-open-cart]")) { openCart(); return; }
     if (t.closest("[data-close-cart]") || t === overlay) { closeCart(); return; }
 
+    const goto = t.closest("[data-goto-cat]");
+    if (goto) {
+      const btn = document.querySelector(`[data-filters] [data-cat="${goto.dataset.gotoCat}"]`);
+      if (btn) btn.click();
+    }
+
     const inquiry = t.closest("[data-inquiry]");
-    if (inquiry) $("#f-type").value = inquiry.dataset.inquiry;
+    if (inquiry) {
+      const v = inquiry.dataset.inquiry === "private" ? "private" : "company";
+      const radio = form.querySelector(`input[name=type][value="${v}"]`);
+      if (radio) radio.checked = true;
+    }
 
     const tracked = t.closest("[data-track]");
     if (tracked) track(tracked.dataset.track, { source: tracked.dataset.track });
@@ -500,14 +532,13 @@ function init() {
 
   $("[data-cart-to-form]").addEventListener("click", () => {
     fillFormFromQuote();
-    if (!$("#f-type").value) $("#f-type").value = "trays";
     closeCart();
     $("#contact").scrollIntoView({ behavior: "smooth" });
     setTimeout(() => $("#f-name").focus({ preventScroll: true }), 600);
     track("quote_to_form", { items: quote.count() });
   });
   $("[data-cart-whatsapp]").addEventListener("click", () => {
-    let text = "שלום עלה טרי! אשמח לקבל הצעת מחיר עבור:\n" + quote.toText();
+    let text = "שלום בריוש! אשמח לקבל הצעת מחיר עבור:\n" + quote.toText();
     if (quote.guests) text += `\n\nכמות משתתפים משוערת: ${quote.guests}`;
     openWhatsApp(text, "quote_list");
   });
