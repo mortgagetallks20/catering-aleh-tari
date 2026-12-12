@@ -125,3 +125,7 @@ button.o-thumb { position: relative; padding: 0; border: 0; background: none; cu
 .o-viewer-body p { margin: .5rem 0 1.1rem; line-height: 1.6; }
 .o-viewer-add { width: 100%; padding: .85rem 1rem; border: 0; border-radius: 999px; background: var(--brown); color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
 .o-viewer[hidden] { display: none; }
+
+/* ---------- תת-כותרת בתוך קטגוריה (למשל "ממרחים") + בחירת סוג ---------- */
+.o-group { font-family: "Frank Ruhl Libre", serif; font-size: 1.45rem; color: var(--brown); text-align: center; margin: 2rem 0 .4rem; padding-top: 1.2rem; border-top: 2px solid var(--line); }
+.o-opts-label { align-self: center; font-size: .85rem; color: var(--muted); margin-inline-end: .2rem; }

@@ -21,10 +21,13 @@ const BASES = [
   { id: "wholewheat", label: "חיטה מלאה" },
 ];
 
+// סוגי גבינת שמנת (לבחירה בכריך גבינת שמנת)
+const CREAMS = ["טבעית", "כמהין", "פסטו", "שום שמיר", "סלמון קצוץ"];
+
 // סדר הקטגוריות בבר. items ריק = יוצג "בקרוב"
 const CATS = [
   { id: "sandwiches", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל, קרואסון חמאה, או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה" },
-  { id: "salads",     label: "סלטים וממרחים",   title: "סלטים וממרחים", sub: "הממרחים יעלו לאתר בקרוב" },
+  { id: "salads",     label: "סלטים וממרחים",   title: "סלטים וממרחים", },
   { id: "fruit",      label: "פירות וירקות",    title: "מגשי פירות וירקות" },
   { id: "cakes",      label: "עוגות ועוגיות",   title: "עוגות ועוגיות" },
   { id: "drinks",     label: "שתייה",           title: "שתייה" },
@@ -52,13 +55,23 @@ const ITEMS = [
     name: "סלט בהרכבה אישית",
     desc: "בוחרים עד 10 רכיבים וירקות ורוטב לבחירה. את ההרכב כותבים בהערות להזמנה." },
 
+  // ממרחים (באותה לשונית של הסלטים)
+  { id: "m-natural", cat: "salads", group: "ממרחים", emoji: "🧀", bg: "#f3ecdf", name: "שמנת טבעית",    desc: "ממרח גבינת שמנת טבעית." },
+  { id: "m-truffle", cat: "salads", group: "ממרחים", emoji: "🍄", bg: "#f3ecdf", name: "שמנת כמהין",    desc: "ממרח גבינת שמנת בטעם כמהין." },
+  { id: "m-pesto",   cat: "salads", group: "ממרחים", emoji: "🌿", bg: "#e8f4e0", name: "שמנת פסטו",     desc: "ממרח גבינת שמנת עם פסטו." },
+  { id: "m-garlic",  cat: "salads", group: "ממרחים", emoji: "🧄", bg: "#f4f1e8", name: "שמנת שום שמיר", desc: "ממרח גבינת שמנת עם שום ושמיר." },
+  { id: "m-salmon",  cat: "salads", group: "ממרחים", emoji: "🍣", bg: "#fde9e4", name: "שמנת סלמון קצוץ", desc: "ממרח גבינת שמנת עם סלמון מעושן קצוץ." },
+
   // כריכים
   { id: "c-avocado", cat: "sandwiches", emoji: "🥑", bg: "#e3f0d9",
     name: "אבוקדו ספיישל",
     desc: "גבינת שמנת, אבוקדו טרי, כוסברה, ביצה קשה ובצל סגול." },
   { id: "c-tuna", cat: "sandwiches", emoji: "🐟", bg: "#e8f1fb",
-    name: "טונה",
+    name: "טונה סלרי",
     desc: "סלט טונה וסלרי, רוקט, עגבניות ובצל סגול ברוטב קיסר." },
+  { id: "c-tuna-veg", cat: "sandwiches", emoji: "🐟", bg: "#e8f4e0",
+    name: "טונה ירקות",
+    desc: "סלט טונה עם גמבה ומלפפון חמוץ." },
   { id: "c-salmon", cat: "sandwiches", emoji: "🍣", bg: "#fde9e4",
     name: "סלמון מעושן",
     desc: "גבינת שמנת, סלמון מעושן, בצל סגול וירקות לבחירה." },
@@ -82,7 +95,8 @@ const ITEMS = [
     desc: "סלט ביצים, רוקט ופלפל קלוי." },
   { id: "c-cream", cat: "sandwiches", emoji: "🧀", bg: "#f3ecdf",
     name: "גבינת שמנת",
-    desc: "גבינת שמנת, עגבנייה, שמן זית וזעתר." },
+    desc: "גבינת שמנת לבחירה, עגבנייה, שמן זית וזעתר.",
+    opts: { label: "סוג השמנת", list: CREAMS } },
 ];
 
 /* ---------- עזרים ---------- */
@@ -96,19 +110,24 @@ const price = (it) => (it.price ? `₪${it.price}` : "מחיר יעודכן");
 
 /* ---------- מצב: בחירת לחם לכל כריך + סל ---------- */
 const chosenBase = {};               // { itemId: baseId }
+const chosenOpt = {};                // { itemId: index } – למנות עם בחירה נוספת (למשל סוג שמנת)
 const cart = {
   lines: {},                         // { "itemId|baseId": qty }
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(CONFIG.storageKey) || "{}");
-      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => { const [id, b] = k.split("|"); return BY_ID[id] && (!b || BASE_LABEL[b]) && q > 0; }));
+      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => { const [id, b] = k.split("|"); return BY_ID[id] && (!b || BASE_LABEL[b]) && (!BY_ID[id].opts || k.split("|").length === 3) && q > 0; }));
       $("[data-notes]").value = d.notes || "";
     } catch { /* ignore */ }
   },
   save() {
     try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ lines: this.lines, notes: $("[data-notes]").value })); } catch { /* ignore */ }
   },
-  key(id) { return isSandwich(BY_ID[id]) ? `${id}|${chosenBase[id] || "bagel"}` : `${id}|`; },
+  key(id) {
+    const it = BY_ID[id];
+    const k = isSandwich(it) ? `${id}|${chosenBase[id] || "bagel"}` : `${id}|`;
+    return it.opts ? `${k}|${chosenOpt[id] || 0}` : k;
+  },
   qty(key) { return this.lines[key] || 0; },
   set(key, q) {
     if (q <= 0) delete this.lines[key]; else this.lines[key] = Math.min(q, 99);
@@ -117,8 +136,12 @@ const cart = {
   count() { return Object.values(this.lines).reduce((a, b) => a + b, 0); },
 };
 const lineName = (key) => {
-  const [id, base] = key.split("|");
-  return BY_ID[id].name + (base ? ` (${BASE_LABEL[base]})` : "");
+  const [id, base, opt] = key.split("|");
+  const it = BY_ID[id];
+  const parts = [];
+  if (it.opts && opt !== undefined) parts.push(it.opts.list[+opt]);
+  if (base) parts.push(BASE_LABEL[base]);
+  return it.name + (parts.length ? ` (${parts.join(", ")})` : "");
 };
 
 /* ---------- תפריט ---------- */
@@ -133,12 +156,16 @@ function itemRow(it) {
     ? `<div class="o-bases" role="radiogroup" aria-label="סוג לחם">${BASES.map((b) =>
         `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join("")}</div>`
     : "";
+  const opts = it.opts
+    ? `<div class="o-bases o-opts" role="radiogroup" aria-label="${esc(it.opts.label)}"><span class="o-opts-label">${esc(it.opts.label)}:</span>${it.opts.list.map((o, i) =>
+        `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join("")}</div>`
+    : "";
   return `<article class="o-item" data-item="${it.id}">
     <button type="button" class="o-thumb" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>
     <div class="o-info">
       <div class="o-top"><h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3><span class="o-price">${price(it)}</span></div>
       <p>${esc(it.desc)}</p>
-      ${bases}
+      ${opts}${bases}
       <div class="o-ctrl" data-ctrl="${it.id}"></div>
     </div>
   </article>`;
@@ -150,7 +177,7 @@ function renderSections() {
   $("[data-sections]").innerHTML = CATS.map((c) => {
     const items = ITEMS.filter((i) => i.cat === c.id);
     const body = items.length
-      ? items.map(itemRow).join("")
+      ? items.map((it, i) => (it.group && it.group !== (items[i - 1] || {}).group ? `<h3 class="o-group">${esc(it.group)}</h3>` : "") + itemRow(it)).join("")
       : `<div class="o-soon"><span aria-hidden="true">🥐</span><p>המנות בקטגוריה הזו יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`;
     return `<section class="o-section" id="cat-${c.id}" data-section="${c.id}">
       <h2>${c.title}</h2>${c.sub ? `<p class="o-sub">${c.sub}</p>` : ""}
@@ -168,6 +195,7 @@ function renderControls() {
       : `<button type="button" class="o-add" data-add="${key}">הוספה</button>`;
   });
   $$("[data-base]").forEach((b) => b.setAttribute("aria-checked", (chosenBase[b.dataset.for] || "bagel") === b.dataset.base));
+  $$("[data-opt]").forEach((b) => b.setAttribute("aria-checked", (chosenOpt[b.dataset.for] || 0) === +b.dataset.opt));
 }
 
 function renderCart() {
@@ -314,6 +342,8 @@ function init() {
     if (e.target.closest("[data-viewer-add]")) { const key = cart.key(e.target.closest("[data-viewer-add]").dataset.id); cart.set(key, cart.qty(key) + 1); toast(`נוסף לסל: ${lineName(key)}`); closeViewer(); return; }
     const base = e.target.closest("[data-base]");
     if (base) { chosenBase[base.dataset.for] = base.dataset.base; renderControls(); return; }
+    const opt = e.target.closest("[data-opt]");
+    if (opt) { chosenOpt[opt.dataset.for] = +opt.dataset.opt; renderControls(); return; }
     const add = e.target.closest("[data-add]");
     if (add) { cart.set(add.dataset.add, 1); toast(`נוסף לסל: ${lineName(add.dataset.add)}`); return; }
     const inc = e.target.closest("[data-inc]");
