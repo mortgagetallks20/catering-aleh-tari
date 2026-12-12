@@ -39,7 +39,7 @@ const ITEMS = [
   { id: "s-multigreen", cat: "salads", emoji: "🥗", bg: "#e3f0d9", vegan: true, image: "images/products/multigreen-1.jpg", more: ["images/products/multigreen-2.jpg"],
     name: "מולטי גרין",
     desc: "חסה, רוקט, מלפפון, זוקיני צלוי, ארטישוק, בורגול, כוסברה ואבוקדו טרי, ברוטב שמן זית ולימון." },
-  { id: "s-batata", cat: "salads", emoji: "🍠", bg: "#fbeee4",
+  { id: "s-batata", cat: "salads", emoji: "🍠", bg: "#fbeee4", image: "images/products/batata-1.jpg", more: ["images/products/batata-2.jpg"],
     name: "קראנץ' בטטה",
     desc: "חסה, עגבנייה, מלפפון, שעועית ירוקה, קרוטונים, תערובת גרעינים, בטטה אפויה וגבינת פטה, ברוטב שמן זית ולימון." },
   { id: "s-caesar", cat: "salads", emoji: "🥬", bg: "#f2f5df",
