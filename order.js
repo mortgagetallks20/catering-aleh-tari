@@ -253,10 +253,15 @@ function initScrollSpy() {
       if (!sec) return;
       e.preventDefault();
       setActive(id);
-      lockUntil = Date.now() + 900;
+      lockUntil = Date.now() + 1500;
       const head = sec.querySelector("h2, h3") || sec;
-      const y = head.getBoundingClientRect().top + window.scrollY - headerH() - 16;
-      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      const target = () => Math.max(0, head.getBoundingClientRect().top + window.scrollY - headerH() - 16);
+      window.scrollTo({ top: target(), behavior: "smooth" });
+      // בדיקת ביטחון: אם הגלילה החלקה נעצרה באמצע (קורה בחלק מהטלפונים) – משלימים אותה
+      [700, 1300].forEach((ms) => setTimeout(() => {
+        const t = target();
+        if (Math.abs(window.scrollY - t) > 6) window.scrollTo({ top: t, behavior: "auto" });
+      }, ms));
       history.replaceState(null, "", `#cat-${id}`);
     });
   });
