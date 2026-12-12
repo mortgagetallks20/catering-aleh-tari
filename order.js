@@ -81,10 +81,10 @@ const ITEMS = [
   { id: "c-portobello", cat: "sandwiches", emoji: "🍄", bg: "#f3ecdf", image: "images/products/portobello.jpg",
     name: "פורטובלו",
     desc: "גבינת שמנת כמהין, פטריות פורטובלו צלויות, ריבת בצל, פסטו, רוקט, שמן זית ומלח ים." },
-  { id: "c-caprese", cat: "sandwiches", emoji: "🍅", bg: "#fde9e4",
+  { id: "c-caprese", cat: "sandwiches", emoji: "🍅", bg: "#fde9e4", image: "images/products/caprese-bagel.jpg", more: ["images/products/caprese-sourdough.jpg"],
     name: "קפרזה",
     desc: "גבינת שמנת פסטו, עגבניות שרי, מוצרלה, סירופ בלסמי, שמן זית ומלח ים." },
-  { id: "c-fresco", cat: "sandwiches", emoji: "🌿", bg: "#e8f4e0",
+  { id: "c-fresco", cat: "sandwiches", emoji: "🌿", bg: "#e8f4e0", image: "images/products/fresco.jpg",
     name: "פרסקו",
     desc: "גבינת שמנת כמהין, ריבת בצל, רוקט, ביבי מוצרלה, סירופ בלסמי, שמן זית ומלח ים." },
   { id: "c-balkan", cat: "sandwiches", emoji: "🫑", bg: "#fbeee4",
@@ -249,8 +249,11 @@ function openViewer(id) {
   const it = ITEMS.find((x) => x.id === id);
   if (!it) return;
   const v = $("[data-viewer]");
-  $("[data-viewer-media]").innerHTML = it.image
-    ? `<img src="${esc(it.image)}" alt="${esc(it.name)}">`
+  const pics = it.image ? [it.image, ...(it.more || [])] : [];
+  $("[data-viewer-media]").innerHTML = pics.length
+    ? `<img src="${esc(pics[0])}" alt="${esc(it.name)}" data-viewer-img>` +
+      (pics.length > 1 ? `<div class="o-viewer-pics">${pics.map((src, i) =>
+        `<button type="button" data-viewer-pic="${esc(src)}" aria-label="תמונה ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : "")
     : `<span class="o-ph big" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
   $("[data-viewer-name]").textContent = it.name;
   $("[data-viewer-desc]").textContent = it.desc;
@@ -338,6 +341,8 @@ function init() {
   document.addEventListener("click", (e) => {
     const view = e.target.closest("[data-view]");
     if (view) { openViewer(view.dataset.view); return; }
+    const pic = e.target.closest("[data-viewer-pic]");
+    if (pic) { $("[data-viewer-img]").src = pic.dataset.viewerPic; $$("[data-viewer-pic]").forEach((b) => b.toggleAttribute("aria-current", b === pic)); return; }
     if (e.target.closest("[data-viewer-close]") || e.target.matches("[data-viewer]")) { closeViewer(); return; }
     if (e.target.closest("[data-viewer-add]")) { const key = cart.key(e.target.closest("[data-viewer-add]").dataset.id); cart.set(key, cart.qty(key) + 1); toast(`נוסף לסל: ${lineName(key)}`); closeViewer(); return; }
     const base = e.target.closest("[data-base]");
