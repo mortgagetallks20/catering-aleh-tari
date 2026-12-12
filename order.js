@@ -36,7 +36,7 @@ const CATS = [
 // image: "images/menu/xxx.jpg" – כשיש תמונה אמיתית. price: מספר בש"ח, או null עד שיעודכן.
 const ITEMS = [
   // סלטים
-  { id: "s-multigreen", cat: "salads", emoji: "🥗", bg: "#e3f0d9", vegan: true,
+  { id: "s-multigreen", cat: "salads", emoji: "🥗", bg: "#e3f0d9", vegan: true, image: "images/products/multigreen-1.jpg", more: ["images/products/multigreen-2.jpg"],
     name: "מולטי גרין",
     desc: "חסה, רוקט, מלפפון, זוקיני צלוי, ארטישוק, בורגול, כוסברה ואבוקדו טרי, ברוטב שמן זית ולימון." },
   { id: "s-batata", cat: "salads", emoji: "🍠", bg: "#fbeee4",
@@ -164,6 +164,28 @@ function picker(it, kind, label, list, cur) {
   };
 }
 
+// כמה תמונות בכרטיס – מחליקים הצידה או לוחצים על החצים
+function gallery(it) {
+  const pics = [it.image, ...it.more];
+  return `<div class="o-thumb o-gallery" data-gallery="${it.id}">
+      <div class="o-slides" data-slides>${pics.map((src, i) =>
+        `<button type="button" class="o-slide" data-view="${it.id}" data-start="${i}" aria-label="הגדלת תמונה ${i + 1}: ${esc(it.name)}"><img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy"></button>`).join("")}</div>
+      <button type="button" class="o-gal-arrow o-gal-prev" data-gal-step="-1" aria-label="התמונה הקודמת">›</button>
+      <button type="button" class="o-gal-arrow o-gal-next" data-gal-step="1" aria-label="התמונה הבאה">‹</button>
+      <div class="o-dots" aria-hidden="true">${pics.map((_, i) => `<span${i === 0 ? ' class="on"' : ""}></span>`).join("")}</div>
+      <span class="o-zoom" aria-hidden="true">⤢</span>
+    </div>`;
+}
+function initGalleries() {
+  $$("[data-gallery]").forEach((g) => {
+    const track = g.querySelector("[data-slides]");
+    const dots = [...g.querySelectorAll(".o-dots span")];
+    const idx = () => Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+    const upd = () => { const i = idx(); dots.forEach((d, k) => d.classList.toggle("on", k === i)); g.dataset.idx = i; };
+    track.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
+  });
+}
+
 function itemRow(it) {
   const picks = [];
   if (it.opts) picks.push(picker(it, "opt", it.opts.label, it.opts.list.map((o, i) =>
@@ -174,7 +196,7 @@ function itemRow(it) {
     BASE_LABEL[chosenBase[it.id] || "bagel"]));
   return `<article class="o-item" data-item="${it.id}">
     <h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3>
-    <button type="button" class="o-thumb${it.image ? "" : " o-thumb-ph"}" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>
+    ${it.more && it.more.length ? gallery(it) : `<button type="button" class="o-thumb${it.image ? "" : " o-thumb-ph"}" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>`}
     <p>${esc(it.desc)}</p>
     <div class="o-actions">
       <div class="o-picks">${picks.map((x) => x.btn).join("")}</div>
@@ -263,15 +285,15 @@ function toast(msg) {
 }
 
 /* ---------- תצוגת מוצר בגדול ---------- */
-function openViewer(id) {
+function openViewer(id, start = 0) {
   const it = ITEMS.find((x) => x.id === id);
   if (!it) return;
   const v = $("[data-viewer]");
   const pics = it.image ? [...new Set([imgFor(it), it.image, ...Object.values(it.imgBy || {}), ...(it.more || [])])] : [];
   $("[data-viewer-media]").innerHTML = pics.length
-    ? `<img src="${esc(pics[0])}" alt="${esc(it.name)}" data-viewer-img>` +
+    ? `<img src="${esc(pics[start] || pics[0])}" alt="${esc(it.name)}" data-viewer-img>` +
       (pics.length > 1 ? `<div class="o-viewer-pics">${pics.map((src, i) =>
-        `<button type="button" data-viewer-pic="${esc(src)}" aria-label="תמונה ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : "")
+        `<button type="button" data-viewer-pic="${esc(src)}" aria-label="תמונה ${i + 1}"${i === (pics[start] ? start : 0) ? ' aria-current="true"' : ""}><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : "")
     : `<span class="o-ph big" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
   $("[data-viewer-name]").textContent = it.name;
   $("[data-viewer-desc]").textContent = it.desc;
@@ -348,6 +370,7 @@ function initScrollSpy() {
 /* ---------- אתחול ---------- */
 function init() {
   renderSections();
+  initGalleries();
   cart.load();
   render();
   initScrollSpy();
@@ -358,7 +381,15 @@ function init() {
 
   document.addEventListener("click", (e) => {
     const view = e.target.closest("[data-view]");
-    if (view) { openViewer(view.dataset.view); return; }
+    const step = e.target.closest("[data-gal-step]");
+    if (step) {
+      const track = step.closest("[data-gallery]").querySelector("[data-slides]");
+      const n = track.children.length, w = track.clientWidth;
+      const i = (Math.round(Math.abs(track.scrollLeft) / w) + +step.dataset.galStep + n) % n;
+      track.scrollTo({ left: -i * w, behavior: "smooth" });   // RTL: גלילה לשמאל = ערך שלילי
+      return;
+    }
+    if (view) { openViewer(view.dataset.view, +(view.dataset.start || 0)); return; }
     const pic = e.target.closest("[data-viewer-pic]");
     if (pic) { $("[data-viewer-img]").src = pic.dataset.viewerPic; $$("[data-viewer-pic]").forEach((b) => b.toggleAttribute("aria-current", b === pic)); return; }
     if (e.target.closest("[data-viewer-close]") || e.target.matches("[data-viewer]")) { closeViewer(); return; }
