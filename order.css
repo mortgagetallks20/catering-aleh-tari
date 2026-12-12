@@ -105,3 +105,23 @@ body:not(.has-items) .o-cartbar-go { opacity: .55; }
 }
 .order-page .toast { bottom: 5.5rem; }
 .o-section:last-child { min-height: calc(100vh - 120px); }
+
+/* ---------- הגדלת תמונת מוצר ---------- */
+button.o-thumb { position: relative; padding: 0; border: 0; background: none; cursor: zoom-in; font: inherit; }
+.o-zoom { position: absolute; bottom: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--brown); font-size: .8rem; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.o-viewer { position: fixed; inset: 0; z-index: 200; background: rgba(40, 25, 12, .7); display: grid; place-items: center; padding: 1rem; opacity: 0; transition: opacity .2s; }
+.o-viewer.open { opacity: 1; }
+.o-viewer-card { position: relative; width: min(520px, 100%); max-height: calc(100vh - 2rem); overflow: auto; background: var(--paper); border-radius: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); transform: translateY(12px) scale(.98); transition: transform .2s; }
+.o-viewer.open .o-viewer-card { transform: none; }
+.o-viewer-close { position: absolute; top: .7rem; left: .7rem; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.95); color: var(--brown); font-size: 1.05rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.o-viewer-media { aspect-ratio: 4 / 3; background: var(--cream-2); }
+.o-viewer-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.o-viewer-media .o-ph.big { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; }
+.o-viewer-media .o-ph.big span { font-size: 6rem; line-height: 1; }
+.o-viewer-media .o-ph.big small { font-size: 1rem; }
+.o-viewer-body { padding: 1.1rem 1.3rem 1.4rem; }
+.o-viewer-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.o-viewer-top h3 { margin: 0; font-family: "Frank Ruhl Libre", serif; font-size: 1.5rem; color: var(--brown); }
+.o-viewer-body p { margin: .5rem 0 1.1rem; line-height: 1.6; }
+.o-viewer-add { width: 100%; padding: .85rem 1rem; border: 0; border-radius: 999px; background: var(--brown); color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.o-viewer[hidden] { display: none; }

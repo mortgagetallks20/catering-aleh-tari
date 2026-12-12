@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;800&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212c">
-  <link rel="stylesheet" href="order.css?v=20261212c">
+  <link rel="stylesheet" href="styles.css?v=20261212d">
+  <link rel="stylesheet" href="order.css?v=20261212d">
 </head>
 <body class="order-page">
   <a class="skip-link" href="#order-main">דילוג לתפריט</a>
@@ -75,6 +75,18 @@
 
   <!-- מגירת הסל -->
   <div class="cart-overlay" data-cart-overlay hidden></div>
+  <div class="o-viewer" data-viewer hidden role="dialog" aria-modal="true" aria-label="תצוגת מוצר">
+    <div class="o-viewer-card">
+      <button type="button" class="o-viewer-close" data-viewer-close aria-label="סגירה">✕</button>
+      <div class="o-viewer-media" data-viewer-media></div>
+      <div class="o-viewer-body">
+        <div class="o-viewer-top"><h3 data-viewer-name></h3><span class="o-price" data-viewer-price></span></div>
+        <p data-viewer-desc></p>
+        <button type="button" class="o-viewer-add" data-viewer-add>הוספה לסל</button>
+      </div>
+    </div>
+  </div>
+
   <aside class="cart-drawer" data-cart-drawer aria-label="סל ההזמנה" aria-hidden="true">
     <div class="cart-head">
       <h2>סל ההזמנה</h2>
@@ -93,6 +105,6 @@
 
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-  <script src="order.js?v=20261212c"></script>
+  <script src="order.js?v=20261212d"></script>
 </body>
 </html>

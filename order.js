@@ -130,7 +130,7 @@ function itemRow(it) {
         `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join("")}</div>`
     : "";
   return `<article class="o-item" data-item="${it.id}">
-    <div class="o-thumb">${thumb(it)}</div>
+    <button type="button" class="o-thumb" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>
     <div class="o-info">
       <div class="o-top"><h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3><span class="o-price">${price(it)}</span></div>
       <p>${esc(it.desc)}</p>
@@ -212,6 +212,30 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
 }
 
+/* ---------- תצוגת מוצר בגדול ---------- */
+function openViewer(id) {
+  const it = ITEMS.find((x) => x.id === id);
+  if (!it) return;
+  const v = $("[data-viewer]");
+  $("[data-viewer-media]").innerHTML = it.image
+    ? `<img src="${esc(it.image)}" alt="${esc(it.name)}">`
+    : `<span class="o-ph big" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
+  $("[data-viewer-name]").textContent = it.name;
+  $("[data-viewer-desc]").textContent = it.desc;
+  $("[data-viewer-price]").textContent = price(it).replace(/<[^>]*>/g, "");
+  $("[data-viewer-add]").dataset.id = it.id;
+  v.hidden = false;
+  requestAnimationFrame(() => v.classList.add("open"));
+  document.body.classList.add("no-scroll");
+}
+function closeViewer() {
+  const v = $("[data-viewer]");
+  if (!v || v.hidden) return;
+  v.classList.remove("open");
+  document.body.classList.remove("no-scroll");
+  setTimeout(() => { v.hidden = true; }, 200);
+}
+
 /* ---------- סימון הקטגוריה הפעילה בבר + גלילה מדויקת ---------- */
 function initScrollSpy() {
   const links = Object.fromEntries($$("[data-cat-link]").map((a) => [a.dataset.catLink, a]));
@@ -280,6 +304,10 @@ function init() {
   $$("[data-phone-text]").forEach((s) => { s.textContent = CONFIG.phoneDisplay; });
 
   document.addEventListener("click", (e) => {
+    const view = e.target.closest("[data-view]");
+    if (view) { openViewer(view.dataset.view); return; }
+    if (e.target.closest("[data-viewer-close]") || e.target.matches("[data-viewer]")) { closeViewer(); return; }
+    if (e.target.closest("[data-viewer-add]")) { const key = cart.key(e.target.closest("[data-viewer-add]").dataset.id); cart.set(key, cart.qty(key) + 1); toast(`נוסף לסל: ${lineName(key)}`); closeViewer(); return; }
     const base = e.target.closest("[data-base]");
     if (base) { chosenBase[base.dataset.for] = base.dataset.base; renderControls(); return; }
     const add = e.target.closest("[data-add]");
@@ -291,7 +319,7 @@ function init() {
     if (e.target.closest("[data-open-cart]")) { openCart(); return; }
     if (e.target.closest("[data-close-cart], [data-cart-overlay]")) { closeCart(); return; }
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeViewer(); closeCart(); } });
 
   $("[data-notes]").addEventListener("input", () => cart.save());
   $("[data-clear]").addEventListener("click", () => { cart.lines = {}; cart.save(); render(); });
