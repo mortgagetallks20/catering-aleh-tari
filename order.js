@@ -63,7 +63,7 @@ const ITEMS = [
   { id: "m-salmon",  cat: "salads", group: "ממרחים", emoji: "🍣", bg: "#fde9e4", name: "שמנת סלמון קצוץ", desc: "ממרח גבינת שמנת עם סלמון מעושן קצוץ." },
 
   // כריכים
-  { id: "c-avocado", cat: "sandwiches", emoji: "🥑", bg: "#e3f0d9",
+  { id: "c-avocado", cat: "sandwiches", emoji: "🥑", bg: "#e3f0d9", image: "images/products/avocado-special.jpg",
     name: "אבוקדו ספיישל",
     desc: "גבינת שמנת, אבוקדו טרי, כוסברה, ביצה קשה ובצל סגול." },
   { id: "c-tuna", cat: "sandwiches", emoji: "🐟", bg: "#e8f1fb",
