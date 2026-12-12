@@ -26,7 +26,7 @@ const CREAMS = ["טבעית", "כמהין", "פסטו", "שום שמיר", "סל
 
 // סדר הקטגוריות בבר. items ריק = יוצג "בקרוב"
 const CATS = [
-  { id: "sandwiches", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל, קרואסון חמאה, או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה" },
+  { id: "sandwiches", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה. סלמון מעושן וגבינת שמנת גם על קרואסון חמאה" },
   { id: "salads",     label: "סלטים וממרחים",   title: "סלטים וממרחים", },
   { id: "fruit",      label: "פירות וירקות",    title: "מגשי פירות וירקות" },
   { id: "cakes",      label: "עוגות ועוגיות",   title: "עוגות ועוגיות" },
@@ -106,6 +106,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 const BASE_LABEL = Object.fromEntries(BASES.map((b) => [b.id, b.label]));
 const isSandwich = (it) => it.cat === "sandwiches";
+const CROISSANT_OK = ["c-salmon", "c-cream"];   // קרואסון חמאה רק לכריכים האלה
+const basesFor = (it) => BASES.filter((b) => b.id !== "croissant" || CROISSANT_OK.includes(it.id));
 const price = (it) => (it.price ? `₪${it.price}` : "מחיר יעודכן");
 
 /* ---------- מצב: בחירת לחם לכל כריך + סל ---------- */
@@ -116,7 +118,7 @@ const cart = {
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(CONFIG.storageKey) || "{}");
-      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => { const [id, b] = k.split("|"); return BY_ID[id] && (!b || BASE_LABEL[b]) && (!BY_ID[id].opts || k.split("|").length === 3) && q > 0; }));
+      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => { const [id, b] = k.split("|"); return BY_ID[id] && (!b || basesFor(BY_ID[id]).some((x) => x.id === b)) && (!BY_ID[id].opts || k.split("|").length === 3) && q > 0; }));
       $("[data-notes]").value = d.notes || "";
     } catch { /* ignore */ }
   },
@@ -163,7 +165,7 @@ function itemRow(it) {
   if (it.opts) picks.push(picker(it, "opt", it.opts.label, it.opts.list.map((o, i) =>
     `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join(""),
     it.opts.list[chosenOpt[it.id] || 0]));
-  if (isSandwich(it)) picks.push(picker(it, "base", "סוג לחם", BASES.map((b) =>
+  if (isSandwich(it)) picks.push(picker(it, "base", "סוג לחם", basesFor(it).map((b) =>
     `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join(""),
     BASE_LABEL[chosenBase[it.id] || "bagel"]));
   return `<article class="o-item" data-item="${it.id}">
