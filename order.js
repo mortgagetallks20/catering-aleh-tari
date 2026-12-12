@@ -81,7 +81,7 @@ const ITEMS = [
   { id: "c-portobello", cat: "sandwiches", emoji: "🍄", bg: "#f3ecdf", image: "images/products/portobello.jpg",
     name: "פורטובלו",
     desc: "גבינת שמנת כמהין, פטריות פורטובלו צלויות, ריבת בצל, פסטו, רוקט, שמן זית ומלח ים." },
-  { id: "c-caprese", cat: "sandwiches", emoji: "🍅", bg: "#fde9e4", image: "images/products/caprese-bagel.jpg", more: ["images/products/caprese-sourdough.jpg"],
+  { id: "c-caprese", cat: "sandwiches", emoji: "🍅", bg: "#fde9e4", image: "images/products/caprese-bagel.jpg", imgBy: { sourdough: "images/products/caprese-sourdough.jpg" },
     name: "קפרזה",
     desc: "גבינת שמנת פסטו, עגבניות שרי, מוצרלה, סירופ בלסמי, שמן זית ומלח ים." },
   { id: "c-fresco", cat: "sandwiches", emoji: "🌿", bg: "#e8f4e0", image: "images/products/fresco.jpg",
@@ -147,9 +147,13 @@ const lineName = (key) => {
 };
 
 /* ---------- תפריט ---------- */
+// תמונה לפי סוג הלחם שנבחר (imgBy: { sourdough: "...", croissant: "..." }), אחרת התמונה הרגילה
+function imgFor(it) {
+  return (it.imgBy && it.imgBy[chosenBase[it.id] || "bagel"]) || it.image;
+}
 function thumb(it) {
   return it.image
-    ? `<img src="${esc(it.image)}" alt="${esc(it.name)}" loading="lazy">`
+    ? `<img src="${esc(imgFor(it))}" alt="${esc(it.name)}" loading="lazy" data-img-for="${it.id}">`
     : `<span class="o-ph" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
 }
 
@@ -205,6 +209,7 @@ function renderControls() {
   });
   $$("[data-base]").forEach((b) => b.setAttribute("aria-checked", (chosenBase[b.dataset.for] || "bagel") === b.dataset.base));
   $$("[data-opt]").forEach((b) => b.setAttribute("aria-checked", (chosenOpt[b.dataset.for] || 0) === +b.dataset.opt));
+  $$("[data-img-for]").forEach((img) => { const src = imgFor(BY_ID[img.dataset.imgFor]); if (img.getAttribute("src") !== src) img.src = src; });
   $$("[data-pick-label]").forEach((el) => {
     const [id, kind] = el.dataset.pickLabel.split(/-(?=base$|opt$)/);
     el.textContent = kind === "base" ? BASE_LABEL[chosenBase[id] || "bagel"] : BY_ID[id].opts.list[chosenOpt[id] || 0];
@@ -262,7 +267,7 @@ function openViewer(id) {
   const it = ITEMS.find((x) => x.id === id);
   if (!it) return;
   const v = $("[data-viewer]");
-  const pics = it.image ? [it.image, ...(it.more || [])] : [];
+  const pics = it.image ? [...new Set([imgFor(it), it.image, ...Object.values(it.imgBy || {}), ...(it.more || [])])] : [];
   $("[data-viewer-media]").innerHTML = pics.length
     ? `<img src="${esc(pics[0])}" alt="${esc(it.name)}" data-viewer-img>` +
       (pics.length > 1 ? `<div class="o-viewer-pics">${pics.map((src, i) =>
