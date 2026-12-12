@@ -45,7 +45,7 @@ const ITEMS = [
   { id: "s-caesar", cat: "salads", emoji: "🥬", bg: "#f2f5df", image: "images/products/caesar-1.jpg", more: ["images/products/caesar-2.jpg"],
     name: "קיסר",
     desc: "תערובת חסות, שקדים, בצל סגול, קרוטונים ופרמזן, ברוטב קיסר." },
-  { id: "s-sabich", cat: "salads", emoji: "🍆", bg: "#efe6f3",
+  { id: "s-sabich", cat: "salads", emoji: "🍆", bg: "#efe6f3", image: "images/products/sabich-salad-1.jpg", more: ["images/products/sabich-salad-2.jpg"],
     name: "סביח ישראלי",
     desc: "חסה, מלפפון, עגבנייה, גרגירי חומוס, בצל סגול, ביצה קשה, חציל אפוי וכוסברה, ברוטב טחינה." },
   { id: "s-greek", cat: "salads", emoji: "🫒", bg: "#e8f4e0",
