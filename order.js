@@ -152,29 +152,29 @@ function thumb(it) {
 }
 
 function picker(it, kind, label, list, cur) {
-  return `<div class="o-pick">
-      <button type="button" class="o-pick-btn" data-pick="${it.id}-${kind}" aria-expanded="false">${esc(label)}: <b data-pick-label="${it.id}-${kind}">${esc(cur)}</b> <span aria-hidden="true">▾</span></button>
-      <div class="o-bases" data-pick-panel="${it.id}-${kind}" role="radiogroup" aria-label="${esc(label)}" hidden>${list}</div>
-    </div>`;
+  return {
+    btn: `<button type="button" class="o-pick-btn" data-pick="${it.id}-${kind}" aria-expanded="false">${esc(label)}: <b data-pick-label="${it.id}-${kind}">${esc(cur)}</b> <span aria-hidden="true">▾</span></button>`,
+    panel: `<div class="o-bases" data-pick-panel="${it.id}-${kind}" role="radiogroup" aria-label="${esc(label)}" hidden>${list}</div>`,
+  };
 }
 
 function itemRow(it) {
-  const bases = isSandwich(it)
-    ? picker(it, "base", "סוג לחם", BASES.map((b) =>
-        `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join(""),
-        BASE_LABEL[chosenBase[it.id] || "bagel"])
-    : "";
-  const opts = it.opts
-    ? picker(it, "opt", it.opts.label, it.opts.list.map((o, i) =>
-        `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join(""),
-        it.opts.list[chosenOpt[it.id] || 0])
-    : "";
+  const picks = [];
+  if (it.opts) picks.push(picker(it, "opt", it.opts.label, it.opts.list.map((o, i) =>
+    `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join(""),
+    it.opts.list[chosenOpt[it.id] || 0]));
+  if (isSandwich(it)) picks.push(picker(it, "base", "סוג לחם", BASES.map((b) =>
+    `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join(""),
+    BASE_LABEL[chosenBase[it.id] || "bagel"]));
   return `<article class="o-item" data-item="${it.id}">
     <h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3>
     <button type="button" class="o-thumb${it.image ? "" : " o-thumb-ph"}" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>
     <p>${esc(it.desc)}</p>
-    ${opts}${bases}
-    <div class="o-ctrl" data-ctrl="${it.id}"></div>
+    <div class="o-actions">
+      <div class="o-picks">${picks.map((x) => x.btn).join("")}</div>
+      <div class="o-ctrl" data-ctrl="${it.id}"></div>
+    </div>
+    ${picks.map((x) => x.panel).join("")}
   </article>`;
 }
 

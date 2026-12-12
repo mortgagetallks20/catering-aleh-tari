@@ -36,9 +36,10 @@
 .o-list { margin-top: 1rem; border-top: 1px solid var(--line); }
 
 /* ---------- כרטיס מנה ---------- */
-.o-item { display: flex; flex-direction: column; padding: 1.2rem 0 1.3rem; border-bottom: 1px solid var(--line); }
+.o-item { display: flex; flex-direction: column; align-items: center; padding: 1.2rem 0 1.3rem; border-bottom: 1px solid var(--line); }
+.o-item > * { width: min(80%, 360px); }
 .o-item > h3 { font-size: 1.3rem; margin: 0 0 .6rem; color: var(--crust); }
-.o-thumb { width: min(80%, 360px); align-self: center; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; }
+.o-thumb { aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; }
 .o-thumb.o-thumb-ph { aspect-ratio: 16 / 7; }
 .o-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .o-ph { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: .1rem; }
@@ -47,10 +48,11 @@
 .o-tag { font-family: Heebo, sans-serif; font-size: .7rem; font-weight: 500; color: #3d6b2a; background: #e3f0d9; padding: .1rem .45rem; border-radius: 999px; vertical-align: middle; }
 .o-item > p { margin: .7rem 0 .7rem; color: #4d3a2c; font-size: .95rem; line-height: 1.55; }
 
-.o-pick { margin-bottom: .6rem; }
+.o-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.o-picks { display: flex; flex-wrap: wrap; gap: .4rem; }
 .o-pick-btn {
   font: inherit; font-size: .9rem; padding: .4rem 1rem; border-radius: 999px; cursor: pointer;
-  background: var(--gold-soft); color: var(--brown); border: 1px solid var(--gold);
+  background: var(--gold-soft); color: var(--brown); border: 1px solid var(--gold); white-space: nowrap;
 }
 .o-pick-btn b { font-weight: 700; }
 .o-pick-btn span { display: inline-block; font-size: .75rem; margin-inline-start: .2rem; transition: transform .2s; }
@@ -63,10 +65,10 @@
 }
 .o-bases button[aria-checked="true"] { border-color: var(--gold); font-weight: 700; }
 
-.o-ctrl { margin-top: auto; align-self: flex-end; }
+.o-ctrl { flex: none; }
 .o-add {
   font: inherit; font-weight: 700; font-size: .9rem; color: var(--crust); background: transparent; cursor: pointer;
-  border: 1.5px solid var(--brown); border-radius: 999px; padding: .35rem 1.4rem;
+  border: 1.5px solid var(--brown); border-radius: 999px; padding: .35rem 1.1rem; white-space: nowrap;
 }
 .o-add:hover { background: var(--brown); color: #fff; }
 .o-qty { min-height: 36px; padding: 2px; gap: .9rem; }
