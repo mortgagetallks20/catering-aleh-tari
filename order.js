@@ -212,17 +212,55 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
 }
 
-/* ---------- סימון הקטגוריה הפעילה בבר ---------- */
+/* ---------- סימון הקטגוריה הפעילה בבר + גלילה מדויקת ---------- */
 function initScrollSpy() {
   const links = Object.fromEntries($$("[data-cat-link]").map((a) => [a.dataset.catLink, a]));
+  const sections = $$("[data-section]");
+  const header = $(".o-header");
+  const headerH = () => (header ? header.getBoundingClientRect().height : 0);
+  let current = null;
+  let lockUntil = 0;
+
   const setActive = (id) => {
+    if (!links[id] || id === current) return;
+    current = id;
     Object.values(links).forEach((a) => a.classList.toggle("active", a === links[id]));
-    links[id].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    // מרכזים את הכפתור בבר אופקית בלבד (בלי לגעת בגלילת העמוד)
+    const a = links[id], track = a.parentElement;
+    if (track) {
+      const ar = a.getBoundingClientRect(), tr = track.getBoundingClientRect();
+      track.scrollTo({ left: track.scrollLeft + (ar.left + ar.width / 2) - (tr.left + tr.width / 2), behavior: "smooth" });
+    }
   };
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.dataset.section); });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  $$("[data-section]").forEach((s) => obs.observe(s));
+
+  // הקטגוריה הפעילה = האחרונה שהכותרת שלה כבר עברה את תחתית הבר
+  const onScroll = () => {
+    if (Date.now() < lockUntil) return;
+    const line = headerH() + 24;
+    let id = sections[0] && sections[0].dataset.section;
+    sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.dataset.section; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      id = sections[sections.length - 1].dataset.section;
+    }
+    setActive(id);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // לחיצה על קטגוריה: מסמנים מיד וגוללים כך שהכותרת שלה תתחיל בדיוק מתחת לבר
+  Object.entries(links).forEach(([id, a]) => {
+    a.addEventListener("click", (e) => {
+      const sec = document.getElementById(`cat-${id}`);
+      if (!sec) return;
+      e.preventDefault();
+      setActive(id);
+      lockUntil = Date.now() + 900;
+      const head = sec.querySelector("h2, h3") || sec;
+      const y = head.getBoundingClientRect().top + window.scrollY - headerH() - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      history.replaceState(null, "", `#cat-${id}`);
+    });
+  });
+  onScroll();
 }
 
 /* ---------- אתחול ---------- */

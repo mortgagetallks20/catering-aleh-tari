@@ -104,3 +104,4 @@ body:not(.has-items) .o-cartbar-go { opacity: .55; }
   .o-cartbar-text { font-size: 1.05rem; }
 }
 .order-page .toast { bottom: 5.5rem; }
+.o-section:last-child { min-height: calc(100vh - 120px); }
