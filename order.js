@@ -93,7 +93,7 @@ const ITEMS = [
   { id: "c-egg", cat: "sandwiches", emoji: "🥚", bg: "#fff4d6", image: "images/products/egg-salad.jpg",
     name: "סלט ביצים",
     desc: "סלט ביצים, רוקט ופלפל קלוי." },
-  { id: "c-cream", cat: "sandwiches", emoji: "🧀", bg: "#f3ecdf",
+  { id: "c-cream", cat: "sandwiches", emoji: "🧀", bg: "#f3ecdf", image: "images/products/cream-cheese.jpg",
     name: "גבינת שמנת",
     desc: "גבינת שמנת לבחירה, עגבנייה, שמן זית וזעתר.",
     opts: { label: "סוג השמנת", list: CREAMS } },
