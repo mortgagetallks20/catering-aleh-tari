@@ -151,23 +151,30 @@ function thumb(it) {
     : `<span class="o-ph" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
 }
 
+function picker(it, kind, label, list, cur) {
+  return `<div class="o-pick">
+      <button type="button" class="o-pick-btn" data-pick="${it.id}-${kind}" aria-expanded="false">${esc(label)}: <b data-pick-label="${it.id}-${kind}">${esc(cur)}</b> <span aria-hidden="true">▾</span></button>
+      <div class="o-bases" data-pick-panel="${it.id}-${kind}" role="radiogroup" aria-label="${esc(label)}" hidden>${list}</div>
+    </div>`;
+}
+
 function itemRow(it) {
   const bases = isSandwich(it)
-    ? `<div class="o-bases" role="radiogroup" aria-label="סוג לחם">${BASES.map((b) =>
-        `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join("")}</div>`
+    ? picker(it, "base", "סוג לחם", BASES.map((b) =>
+        `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join(""),
+        BASE_LABEL[chosenBase[it.id] || "bagel"])
     : "";
   const opts = it.opts
-    ? `<div class="o-bases o-opts" role="radiogroup" aria-label="${esc(it.opts.label)}"><span class="o-opts-label">${esc(it.opts.label)}:</span>${it.opts.list.map((o, i) =>
-        `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join("")}</div>`
+    ? picker(it, "opt", it.opts.label, it.opts.list.map((o, i) =>
+        `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join(""),
+        it.opts.list[chosenOpt[it.id] || 0])
     : "";
   return `<article class="o-item" data-item="${it.id}">
-    <button type="button" class="o-thumb" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>
-    <div class="o-info">
-      <div class="o-top"><h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3><span class="o-price">${price(it)}</span></div>
-      <p>${esc(it.desc)}</p>
-      ${opts}${bases}
-      <div class="o-ctrl" data-ctrl="${it.id}"></div>
-    </div>
+    <h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3>
+    <button type="button" class="o-thumb${it.image ? "" : " o-thumb-ph"}" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>
+    <p>${esc(it.desc)}</p>
+    ${opts}${bases}
+    <div class="o-ctrl" data-ctrl="${it.id}"></div>
   </article>`;
 }
 
@@ -196,6 +203,10 @@ function renderControls() {
   });
   $$("[data-base]").forEach((b) => b.setAttribute("aria-checked", (chosenBase[b.dataset.for] || "bagel") === b.dataset.base));
   $$("[data-opt]").forEach((b) => b.setAttribute("aria-checked", (chosenOpt[b.dataset.for] || 0) === +b.dataset.opt));
+  $$("[data-pick-label]").forEach((el) => {
+    const [id, kind] = el.dataset.pickLabel.split(/-(?=base$|opt$)/);
+    el.textContent = kind === "base" ? BASE_LABEL[chosenBase[id] || "bagel"] : BY_ID[id].opts.list[chosenOpt[id] || 0];
+  });
 }
 
 function renderCart() {
@@ -345,10 +356,18 @@ function init() {
     if (pic) { $("[data-viewer-img]").src = pic.dataset.viewerPic; $$("[data-viewer-pic]").forEach((b) => b.toggleAttribute("aria-current", b === pic)); return; }
     if (e.target.closest("[data-viewer-close]") || e.target.matches("[data-viewer]")) { closeViewer(); return; }
     if (e.target.closest("[data-viewer-add]")) { const key = cart.key(e.target.closest("[data-viewer-add]").dataset.id); cart.set(key, cart.qty(key) + 1); toast(`נוסף לסל: ${lineName(key)}`); closeViewer(); return; }
+    const pk = e.target.closest("[data-pick]");
+    if (pk) {
+      const panel = $(`[data-pick-panel="${pk.dataset.pick}"]`);
+      const open = panel.hidden;
+      panel.hidden = !open; pk.setAttribute("aria-expanded", open);
+      return;
+    }
+    const closePick = (btn) => { const panel = btn.closest("[data-pick-panel]"); if (panel) { panel.hidden = true; $(`[data-pick="${panel.dataset.pickPanel}"]`).setAttribute("aria-expanded", "false"); } };
     const base = e.target.closest("[data-base]");
-    if (base) { chosenBase[base.dataset.for] = base.dataset.base; renderControls(); return; }
+    if (base) { chosenBase[base.dataset.for] = base.dataset.base; closePick(base); renderControls(); return; }
     const opt = e.target.closest("[data-opt]");
-    if (opt) { chosenOpt[opt.dataset.for] = +opt.dataset.opt; renderControls(); return; }
+    if (opt) { chosenOpt[opt.dataset.for] = +opt.dataset.opt; closePick(opt); renderControls(); return; }
     const add = e.target.closest("[data-add]");
     if (add) { cart.set(add.dataset.add, 1); toast(`נוסף לסל: ${lineName(add.dataset.add)}`); return; }
     const inc = e.target.closest("[data-inc]");
