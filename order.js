@@ -13,17 +13,21 @@ const CONFIG = {
 
 // סוגי לחם לכריכים
 const BASES = [
-  { id: "bagel",     label: "בייגל" },
-  { id: "sourdough", label: "לחם מחמצת" },
-  { id: "health",    label: "לחם בריאות" },
+  { id: "bagel",      label: "בייגל" },
+  { id: "croissant",  label: "קרואסון חמאה" },
+  { id: "sourdough",  label: "מחמצת" },
+  { id: "spelt",      label: "כוסמין" },
+  { id: "rye",        label: "שיפון" },
+  { id: "wholewheat", label: "חיטה מלאה" },
 ];
 
 // סדר הקטגוריות בבר. items ריק = יוצג "בקרוב"
 const CATS = [
-  { id: "salads",     label: "סלטים",        title: "סלטים" },
-  { id: "sandwiches", label: "כריכים",       title: "כריכי בייגל ולחם מחמצת", sub: "כל כריך מגיע לבחירה על בייגל, לחם מחמצת או לחם בריאות" },
-  { id: "brunch",     label: "בראנץ' חלבי",  title: "בראנץ' חלבי" },
-  { id: "fruit",      label: "ירקות ופירות", title: "מגשי ירקות ופירות" },
+  { id: "sandwiches", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל, קרואסון חמאה, או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה" },
+  { id: "salads",     label: "סלטים וממרחים",   title: "סלטים וממרחים", sub: "הממרחים יעלו לאתר בקרוב" },
+  { id: "fruit",      label: "פירות וירקות",    title: "מגשי פירות וירקות" },
+  { id: "cakes",      label: "עוגות ועוגיות",   title: "עוגות ועוגיות" },
+  { id: "drinks",     label: "שתייה",           title: "שתייה" },
 ];
 
 // image: "images/menu/xxx.jpg" – כשיש תמונה אמיתית. price: מספר בש"ח, או null עד שיעודכן.
@@ -97,7 +101,7 @@ const cart = {
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(CONFIG.storageKey) || "{}");
-      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => BY_ID[k.split("|")[0]] && q > 0));
+      this.lines = Object.fromEntries(Object.entries(d.lines || {}).filter(([k, q]) => { const [id, b] = k.split("|"); return BY_ID[id] && (!b || BASE_LABEL[b]) && q > 0; }));
       $("[data-notes]").value = d.notes || "";
     } catch { /* ignore */ }
   },

@@ -108,7 +108,7 @@ body:not(.has-items) .o-cartbar-go { opacity: .55; }
 
 /* ---------- הגדלת תמונת מוצר ---------- */
 button.o-thumb { position: relative; padding: 0; border: 0; background: none; cursor: zoom-in; font: inherit; }
-.o-zoom { position: absolute; bottom: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--brown); font-size: .8rem; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.o-zoom { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--brown); font-size: .8rem; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
 .o-viewer { position: fixed; inset: 0; z-index: 200; background: rgba(40, 25, 12, .7); display: grid; place-items: center; padding: 1rem; opacity: 0; transition: opacity .2s; }
 .o-viewer.open { opacity: 1; }
 .o-viewer-card { position: relative; width: min(520px, 100%); max-height: calc(100vh - 2rem); overflow: auto; background: var(--paper); border-radius: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); transform: translateY(12px) scale(.98); transition: transform .2s; }
