@@ -48,7 +48,7 @@ const ITEMS = [
   { id: "s-sabich", cat: "salads", emoji: "🍆", bg: "#efe6f3", image: "images/products/sabich-salad-1.jpg", more: ["images/products/sabich-salad-2.jpg"],
     name: "סביח ישראלי",
     desc: "חסה, מלפפון, עגבנייה, גרגירי חומוס, בצל סגול, ביצה קשה, חציל אפוי וכוסברה, ברוטב טחינה." },
-  { id: "s-greek", cat: "salads", emoji: "🫒", bg: "#e8f4e0", image: "images/products/greek-1.jpg", more: ["images/products/greek-2.jpg"],
+  { id: "s-greek", cat: "salads", emoji: "🫒", bg: "#e8f4e0", image: "images/products/greek-1b.jpg", more: ["images/products/greek-2b.jpg"],
     name: "יווני",
     desc: "עגבניות שרי, מלפפון, חסה, בצל סגול, פלפל, זיתי קלמטה וגבינה בולגרית, ברוטב פסטו, שמן זית ולימון." },
   { id: "s-custom", cat: "salads", emoji: "🥙", bg: "#fff4d6",
