@@ -42,7 +42,7 @@ const ITEMS = [
   { id: "s-batata", cat: "salads", emoji: "🍠", bg: "#fbeee4", image: "images/products/batata-1.jpg", more: ["images/products/batata-2.jpg"],
     name: "קראנץ' בטטה",
     desc: "חסה, עגבנייה, מלפפון, שעועית ירוקה, קרוטונים, תערובת גרעינים, בטטה אפויה וגבינת פטה, ברוטב שמן זית ולימון." },
-  { id: "s-caesar", cat: "salads", emoji: "🥬", bg: "#f2f5df",
+  { id: "s-caesar", cat: "salads", emoji: "🥬", bg: "#f2f5df", image: "images/products/caesar-1.jpg", more: ["images/products/caesar-2.jpg"],
     name: "קיסר",
     desc: "תערובת חסות, שקדים, בצל סגול, קרוטונים ופרמזן, ברוטב קיסר." },
   { id: "s-sabich", cat: "salads", emoji: "🍆", bg: "#efe6f3",
