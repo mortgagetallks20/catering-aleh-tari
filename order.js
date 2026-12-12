@@ -236,7 +236,7 @@ function initScrollSpy() {
   // הקטגוריה הפעילה = האחרונה שהכותרת שלה כבר עברה את תחתית הבר
   const onScroll = () => {
     if (Date.now() < lockUntil) return;
-    const line = headerH() + 24;
+    const line = headerH() + 90;
     let id = sections[0] && sections[0].dataset.section;
     sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.dataset.section; });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
