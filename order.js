@@ -69,17 +69,10 @@ const EVENT_ITEMS = [
   // כריכונים
   { id: "b-bagel", cat: "bagels", emoji: "🥯", bg: "#f3ecdf", image: C + "bagel-platter-a.jpg", more: [C + "bagel-platter-b.jpg"], name: "פלטת כריכי בייגל", size: "12 יח'",
     desc: "חצאי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
+  { id: "b-croissant", cat: "bagels", emoji: "🥐", bg: "#fff4d6", image: C + "croissant-sandwiches.jpg", name: "פלטת כריכוני קרואסון", size: "16 יח'",
+    desc: "קרואסוני חמאה במגוון מילויים: גבינת שמנת וחסה, גבינת שמנת ורוקט, סלט ביצים, וגבינת שמנת עם סלמון מעושן ובצל סגול." },
   { id: "b-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת כריכי בייגל סלמון", size: "12 יח'",
     desc: "חצאי בייגל במילוי גבינת שמנת, סלמון מעושן וירקות." },
-  { id: "b-special", cat: "bagels", emoji: "🍄", bg: "#f3ecdf", name: "פלטת כריכי בייגל מיוחדים", size: "12 יח'",
-    desc: "חצאי בייגל במילוי פורטובלו, קפרזה, פרסקו וסביח." },
-  { id: "b-kids", cat: "bagels", emoji: "🍫", bg: "#fbeee4", name: "פלטת כריכי בייגל ילדים", size: "12 יח'", desc: "חצאי בייגל במילוי שוקולד." },
-  { id: "b-mini", cat: "bagels", emoji: "🥯", bg: "#fff4d6", name: "פלטת מיני כריכוני בייגל", size: "16 יח'",
-    desc: "רבעי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
-  { id: "b-mini-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת מיני כריכוני בייגל סלמון", size: "16 יח'",
-    desc: "גבינת שמנת, סלמון מעושן ובצל סגול." },
-  { id: "b-croissant", cat: "bagels", emoji: "🥐", bg: "#fff4d6", image: C + "croissant-sandwiches.jpg", name: "פלטת כריכוני קרואסון", size: "16 יח'",
-    desc: "מגוון מילויים: סלט ביצים, שמנת כמהין עם ריבת בצל ורוקט, גבינת שמנת וחסה, סלמון מעושן עם גבינת שמנת ובצל סגול." },
 
   // סלטים גדולים
   { id: "w-green", cat: "bowls", emoji: "🥗", bg: "#e3f0d9", image: C + "salad-green.jpg", name: "סלט ירוק",
