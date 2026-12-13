@@ -71,8 +71,6 @@ const EVENT_ITEMS = [
     desc: "חצאי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
   { id: "b-croissant", cat: "bagels", emoji: "🥐", bg: "#fff4d6", image: C + "croissant-sandwiches.jpg", name: "פלטת כריכוני קרואסון", size: "16 יח'",
     desc: "קרואסוני חמאה במגוון מילויים: גבינת שמנת וחסה, גבינת שמנת ורוקט, סלט ביצים, וגבינת שמנת עם סלמון מעושן ובצל סגול." },
-  { id: "b-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת כריכי בייגל סלמון", size: "12 יח'",
-    desc: "חצאי בייגל במילוי גבינת שמנת, סלמון מעושן וירקות." },
 
   // סלטים גדולים
   { id: "w-green", cat: "bowls", emoji: "🥗", bg: "#e3f0d9", image: C + "salad-green.jpg", name: "סלט ירוק",
