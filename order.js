@@ -59,7 +59,7 @@ const EVENT_ITEMS = [
   { id: "d-antipasti", cat: "deli", emoji: "🫑", bg: "#fbeee4", image: C + "antipasti.jpg", name: "פלטת אנטיפסטי", desc: "ירקות קלויים בתחמיץ שמן זית ושום." },
   { id: "d-salmon", cat: "deli", emoji: "🍣", bg: "#fde9e4", image: C + "salmon.jpg", name: "פלטת סלמון", desc: "סלמון מעושן בליווי בצל סגול ולימון." },
   { id: "d-mixed", cat: "deli", emoji: "🥯", bg: "#f3ecdf", image: C + "mixed.jpg", name: "פלטה מעורבת", desc: "10 בייגל, סלט טונה, סלט ביצים, אבוקדו, גבינת שמנת וירקות פרוסים." },
-  { id: "d-sabich", cat: "deli", emoji: "🍆", bg: "#efe6f3", name: "פלטת סביח", desc: "10 בייגל, פרוסות חציל, ביצים קשות, עגבנייה, בצל סגול, מלפפון חמוץ וטחינה." },
+  { id: "d-sabich", cat: "deli", emoji: "🍆", bg: "#efe6f3", image: C + "sabich-platter.jpg", name: "פלטת סביח", desc: "10 בייגל, פרוסות חציל, ביצים קשות, עגבנייה, בצל סגול, מלפפון חמוץ וטחינה." },
   { id: "d-tortilla", cat: "deli", emoji: "🌯", bg: "#e8f4e0", name: "פלטת רול טורטיות", size: "24 יח'",
     desc: "טורטיות מגולגלות במבחר טעמים: טונה, סלט ביצים, אבוקדו וגבינת שמנת. אפשר להוסיף סלמון." },
   { id: "d-quiche", cat: "deli", emoji: "🥧", bg: "#fff4d6", name: "פלטת קישים", size: "20 יח'", desc: "קישים לבחירה: פטריות, בצל, בטטה, ברוקולי גבינות." },
