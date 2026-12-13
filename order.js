@@ -34,7 +34,7 @@ const MODES = {
 // סדר הקטגוריות בבר (לכל מסלול). items ריק = יוצג "בקרוב"
 const CATS = [
   // --- מגשי אירוח לאירועים ---
-  { id: "deli",     mode: "events", label: "מגשי מעדנייה",   title: "מגשי מעדנייה", banner: "images/catering/packages-banner.jpg" },
+  { id: "deli",     mode: "events", label: "מגשי מעדנייה",   title: "מגשי מעדנייה" },
   { id: "bagels",   mode: "events", label: "כריכונים",       title: "מגשי כריכונים" },
   { id: "bowls",    mode: "events", label: "סלטים",          title: "סלטים גדולים להגשה" },
   { id: "sweets",   mode: "events", label: "קינוחים ופירות", title: "קינוחים ופירות" },
@@ -55,7 +55,7 @@ const EVENT_ITEMS = [
   { id: "d-soft", cat: "deli", emoji: "🧀", bg: "#f3ecdf", name: "פלטת גבינות רכות", desc: "9 סוגים של גבינות שמנת." },
   { id: "d-hard", cat: "deli", emoji: "🧀", bg: "#fff4d6", name: "פלטת גבינות קשות",
     desc: "צהובה, בולגרית, כדורי מוצרלה ומגוון גבינות קשות מובחרות, בליווי פירות העונה." },
-  { id: "d-veg", cat: "deli", emoji: "🥕", bg: "#e3f0d9", image: C + "veg-platter.jpg", name: "פלטת ירקות", desc: "מגוון ירקות טריים חתוכים ומטבל ויניגרט." },
+  { id: "d-veg", cat: "deli", emoji: "🥕", bg: "#e3f0d9", image: C + "veg-platter.jpg", more: [C + "veg-platters-many.jpg"], name: "פלטת ירקות", desc: "מגוון ירקות טריים חתוכים ומטבל ויניגרט." },
   { id: "d-antipasti", cat: "deli", emoji: "🫑", bg: "#fbeee4", image: C + "antipasti.jpg", name: "פלטת אנטיפסטי", desc: "ירקות קלויים בתחמיץ שמן זית ושום." },
   { id: "d-salmon", cat: "deli", emoji: "🍣", bg: "#fde9e4", image: C + "salmon.jpg", name: "פלטת סלמון", desc: "סלמון מעושן בליווי בצל סגול ולימון." },
   { id: "d-mixed", cat: "deli", emoji: "🥯", bg: "#f3ecdf", image: C + "mixed.jpg", name: "פלטה מעורבת", desc: "10 בייגל, סלט טונה, סלט ביצים, אבוקדו, גבינת שמנת וירקות פרוסים." },
