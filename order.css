@@ -191,3 +191,28 @@ button.o-thumb { position: relative; padding: 0; border: 0; background: none; cu
   .o-modes b { font-size: 1rem; }
   .o-modes small { font-size: .7rem; }
 }
+
+/* ---------- רשת מגשים (מגשי אירוח): 2 בשורה בטלפון, 3-4 במחשב ---------- */
+.o-list.o-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; border-top: 0; }
+@media (min-width: 640px) { .o-list.o-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+@media (min-width: 900px) { .o-list.o-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.o-tile { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px -14px rgba(90, 58, 34, .5); }
+.o-tile-media { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--cream-2); cursor: zoom-in; }
+.o-tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.o-tile-media .o-ph span { font-size: 2.2rem; }
+.o-tile-media .o-ph small { font-size: .68rem; }
+.o-tile-body { flex: 1; display: flex; flex-direction: column; gap: .4rem; padding: .55rem .65rem .6rem; }
+.o-tile-name { font: inherit; font-family: var(--serif); font-weight: 700; font-size: 1.02rem; line-height: 1.2; color: var(--crust); text-align: right; background: none; border: 0; padding: 0; cursor: pointer; flex: 1; }
+.o-tile-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem; min-height: 34px; }
+.o-tile-size { font-size: .72rem; color: var(--brown); background: var(--gold-soft); border-radius: 999px; padding: .1rem .5rem; white-space: nowrap; }
+.o-plus { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--brown); color: #fff; font-size: 1.35rem; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0 0 2px; box-shadow: 0 3px 8px -3px rgba(46, 28, 14, .55); }
+.o-qty.o-qty-sm { min-height: 32px; gap: .45rem; }
+.o-qty.o-qty-sm button { width: 26px; height: 26px; font-size: .95rem; }
+
+/* חלון המוצר: גודל + בחירת סוג */
+.o-viewer-body > .o-size { margin: .35rem 0 0; }
+.o-viewer-body > .o-size[hidden] { display: none; }
+.o-viewer-opts { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.4rem 0 1rem; align-items: center; }
+.o-viewer-opts[hidden] { display: none; }
+.o-viewer-opts button { font: inherit; font-size: .88rem; padding: .35rem .85rem; border-radius: 999px; cursor: pointer; background: var(--paper); color: var(--brown); border: 1px solid var(--line); }
+.o-viewer-opts button[aria-checked="true"] { background: var(--brown); border-color: var(--brown); color: #fff; }

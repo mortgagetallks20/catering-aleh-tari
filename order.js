@@ -299,6 +299,20 @@ function itemRow(it) {
 
 let mode = new URLSearchParams(location.search).get("type") === "personal" ? "personal" : "events";
 
+// כרטיס קטן לרשת (מגשי אירוח): תמונה, שם, גודל וכפתור + . לחיצה פותחת חלון גדול עם הכל
+function itemTile(it) {
+  return `<article class="o-tile" data-item="${it.id}">
+    <button type="button" class="o-tile-media" data-view="${it.id}" aria-label="פרטים: ${esc(it.name)}">${thumb(it)}</button>
+    <div class="o-tile-body">
+      <button type="button" class="o-tile-name" data-view="${it.id}">${esc(it.name)}</button>
+      <div class="o-tile-row">
+        ${it.size ? `<span class="o-tile-size">${esc(it.size)}</span>` : "<span></span>"}
+        <div class="o-ctrl" data-ctrl="${it.id}" data-compact></div>
+      </div>
+    </div>
+  </article>`;
+}
+
 function renderSections() {
   const cats = CATS.filter((c) => c.mode === mode);
   $$("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
@@ -307,12 +321,12 @@ function renderSections() {
   $("[data-sections]").innerHTML = cats.map((c) => {
     const items = ITEMS.filter((i) => i.cat === c.id);
     const body = items.length
-      ? items.map((it, i) => (it.group && it.group !== (items[i - 1] || {}).group ? `<h3 class="o-group">${esc(it.group)}</h3>` : "") + itemRow(it)).join("")
+      ? items.map((it, i) => (it.group && it.group !== (items[i - 1] || {}).group ? `<h3 class="o-group">${esc(it.group)}</h3>` : "") + (c.mode === "events" ? itemTile(it) : itemRow(it))).join("")
       : `<div class="o-soon"><span aria-hidden="true">🥐</span><p>המנות בקטגוריה הזו יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`;
     return `<section class="o-section" id="cat-${c.id}" data-section="${c.id}">
       <h2>${c.title}</h2>${c.sub ? `<p class="o-sub">${c.sub}</p>` : ""}
       ${c.banner ? `<img class="o-banner" src="${esc(c.banner)}" alt="" loading="lazy">` : ""}
-      <div class="o-list">${body}</div>
+      <div class="o-list${c.mode === "events" ? " o-grid" : ""}">${body}</div>
     </section>`;
   }).join("");
 }
@@ -333,6 +347,16 @@ function renderControls() {
   $$("[data-ctrl]").forEach((el) => {
     const key = cart.key(el.dataset.ctrl);
     const q = cart.qty(key);
+    const it = BY_ID[el.dataset.ctrl];
+    if (el.hasAttribute("data-compact")) {
+      // מנה עם בחירה (למשל רוטב) – ה+ פותח את החלון כדי לבחור קודם
+      el.innerHTML = it.opts
+        ? `<button type="button" class="o-plus" data-view="${it.id}" aria-label="בחירה והוספה: ${esc(it.name)}">+</button>`
+        : q
+          ? `<div class="qty-ctrl o-qty o-qty-sm"><button type="button" data-dec="${key}" aria-label="הפחתה">−</button><span>${q}</span><button type="button" data-inc="${key}" aria-label="הוספה">+</button></div>`
+          : `<button type="button" class="o-plus" data-add="${key}" aria-label="הוספה לסל: ${esc(it.name)}">+</button>`;
+      return;
+    }
     el.innerHTML = q
       ? `<div class="qty-ctrl o-qty"><button type="button" data-dec="${key}" aria-label="הפחתה">−</button><span>${q}</span><button type="button" data-inc="${key}" aria-label="הוספה">+</button></div>`
       : `<button type="button" class="o-add" data-add="${key}">הוספה</button>`;
@@ -353,7 +377,7 @@ function renderCart() {
         const it = BY_ID[key.split("|")[0]];
         return `<div class="cart-item">
           <div class="cart-item-emoji" style="background:${it.bg}" aria-hidden="true">${it.emoji}</div>
-          <div class="cart-item-info"><strong>${esc(lineName(key))}</strong><small>${price(it)}</small></div>
+          <div class="cart-item-info"><strong>${esc(lineName(key))}</strong>${it.size ? `<small>${esc(it.size)}</small>` : ""}</div>
           <div class="qty-ctrl"><button type="button" data-dec="${key}" aria-label="הפחתה">−</button><span>${q}</span><button type="button" data-inc="${key}" aria-label="הוספה">+</button></div>
         </div>`;
       }).join("")
@@ -393,6 +417,14 @@ function toast(msg) {
 }
 
 /* ---------- תצוגת מוצר בגדול ---------- */
+let viewerPics = [], viewerIdx = 0;
+function showViewerPic(i) {
+  if (!viewerPics.length) return;
+  viewerIdx = (i + viewerPics.length) % viewerPics.length;
+  const img = $("[data-viewer-img]");
+  if (img) img.src = viewerPics[viewerIdx];
+  $$("[data-viewer-pic]").forEach((b, k) => b.toggleAttribute("aria-current", k === viewerIdx));
+}
 function openViewer(id, start = 0) {
   const it = ITEMS.find((x) => x.id === id);
   if (!it) return;
@@ -404,7 +436,14 @@ function openViewer(id, start = 0) {
         `<button type="button" data-viewer-pic="${esc(src)}" aria-label="תמונה ${i + 1}"${i === (pics[start] ? start : 0) ? ' aria-current="true"' : ""}><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : "")
     : `<span class="o-ph big" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
   $("[data-viewer-name]").textContent = it.name;
-  $("[data-viewer-desc]").textContent = it.desc;
+  $("[data-viewer-desc]").textContent = it.desc || "";
+  const vs = $("[data-viewer-size]");
+  vs.textContent = it.size || ""; vs.hidden = !it.size;
+  const vo = $("[data-viewer-opts]");
+  vo.hidden = !it.opts;
+  vo.innerHTML = it.opts ? `<span class="o-opts-label">${esc(it.opts.label)}:</span>` + it.opts.list.map((o, i) =>
+    `<button type="button" role="radio" data-opt="${i}" data-for="${it.id}" aria-checked="${(chosenOpt[it.id] || 0) === i}">${esc(o)}</button>`).join("") : "";
+  viewerPics = pics; viewerIdx = Math.max(0, pics.indexOf(pics[start] || pics[0]));
   $("[data-viewer-price]").textContent = price(it).replace(/<[^>]*>/g, "");
   $("[data-viewer-add]").dataset.id = it.id;
   v.hidden = false;
@@ -505,7 +544,7 @@ function init() {
     }
     if (view) { openViewer(view.dataset.view, +(view.dataset.start || 0)); return; }
     const pic = e.target.closest("[data-viewer-pic]");
-    if (pic) { $("[data-viewer-img]").src = pic.dataset.viewerPic; $$("[data-viewer-pic]").forEach((b) => b.toggleAttribute("aria-current", b === pic)); return; }
+    if (pic) { showViewerPic($$("[data-viewer-pic]").indexOf(pic)); return; }
     if (e.target.closest("[data-viewer-close]") || e.target.matches("[data-viewer]")) { closeViewer(); return; }
     if (e.target.closest("[data-viewer-add]")) { const key = cart.key(e.target.closest("[data-viewer-add]").dataset.id); cart.set(key, cart.qty(key) + 1); toast(`נוסף לסל: ${lineName(key)}`); closeViewer(); return; }
     const pk = e.target.closest("[data-pick]");
@@ -530,6 +569,15 @@ function init() {
     if (e.target.closest("[data-close-cart], [data-cart-overlay]")) { closeCart(); return; }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeViewer(); closeCart(); } });
+
+  // החלקה בין התמונות בחלון הגדול
+  let tx = null;
+  $("[data-viewer-media]").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  $("[data-viewer-media]").addEventListener("touchend", (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) showViewerPic(viewerIdx + (dx > 0 ? 1 : -1));   // RTL: החלקה ימינה = הבאה
+  });
 
   $("[data-notes]").addEventListener("input", () => cart.save());
   $("[data-clear]").addEventListener("click", () => { cart.lines = {}; cart.save(); render(); });
