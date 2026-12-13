@@ -38,7 +38,7 @@ const CATS = [
   { id: "bagels",   mode: "events", label: "כריכונים",       title: "מגשי כריכונים" },
   { id: "bowls",    mode: "events", label: "סלטים",          title: "סלטים גדולים להגשה" },
   { id: "sweets",   mode: "events", label: "קינוחים ופירות", title: "קינוחים ופירות" },
-  { id: "hot",      mode: "events", label: "מנות חמות ושתייה", title: "מנות חמות ושתייה" },
+  { id: "hot",      mode: "events", label: "משקאות", title: "משקאות" },
   // --- הזמנה אישית ---
   { id: "sandwiches", mode: "personal", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה. סלמון מעושן וגבינת שמנת גם על קרואסון חמאה" },
   { id: "salads",     mode: "personal", label: "סלטים וממרחים",   title: "סלטים וממרחים", },
@@ -97,13 +97,13 @@ const EVENT_ITEMS = [
     desc: "קרואסוני חמאה בקרם שוקולד, פיסטוק ורושרס." },
   { id: "k-fruit", cat: "sweets", emoji: "🍇", bg: "#e3f0d9", image: C + "fruit-a.jpg", more: [C + "fruit-b.jpg", C + "fruit-c.jpg"], name: "פלטת פירות", desc: "מגוון פירות העונה." },
 
-  // מנות חמות ושתייה
-  { id: "h-penne", cat: "hot", emoji: "🍝", bg: "#fbeee4", name: "פסטה פנה", desc: "מגש פסטה פנה ברוטב לבחירה. מוגשת קרה, בכלי שמתאים לחימום.",
-    opts: { label: "רוטב", list: ["עגבניות", "רוזה", "פסטו פרמזן", "שמנת פטריות", "שמנת סלמון מעושן"] } },
+  // משקאות
   { id: "h-coffee", cat: "hot", emoji: "☕", bg: "#f3ecdf", name: "ערכת קפה", size: "ל-30 סועדים", desc: "ערכת קפה מלאה, כולל 4 קרטוני חלב לבחירה." },
-  { id: "h-soda", cat: "hot", emoji: "🥤", bg: "#e8f1fb", name: "שתייה קלה", size: "1.5 ליטר", desc: "בקבוק שתייה קלה." },
-  { id: "h-juice", cat: "hot", emoji: "🍋", bg: "#fff4d6", name: "מיץ תפוזים / לימונדה", size: "2 ליטר",
-    opts: { label: "סוג", list: ["מיץ תפוזים", "לימונדה"] }, desc: "מיץ תפוזים או לימונדה." },
+  { id: "h-soda", cat: "hot", emoji: "🥤", bg: "#e8f1fb", name: "שתייה קלה", size: "בקבוק 1.5 ליטר",
+    opts: { label: "סוג", list: ["קוקה קולה", "קוקה קולה זירו", "ספרייט", "פנטה", "נסטי אפרסק", "סודה", "מים מינרליים"] },
+    desc: "בקבוקי שתייה קלה גדולים, 1.5 ליטר. בוחרים סוג ומוסיפים כמה שצריך." },
+  { id: "h-juice", cat: "hot", emoji: "🍊", bg: "#fff4d6", name: "מיץ בקנקן", size: "קנקן גדול",
+    opts: { label: "סוג", list: ["תפוזים", "לימונדה", "לימונענע", "גזר"] }, desc: "קנקן גדול של מיץ טבעי: תפוזים, לימונדה, לימונענע או גזר." },
 ];
 
 // image: "images/menu/xxx.jpg" – כשיש תמונה אמיתית. price: מספר בש"ח, או null עד שיעודכן.
