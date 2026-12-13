@@ -64,7 +64,7 @@ const EVENT_ITEMS = [
     desc: "טורטיות מגולגלות במבחר טעמים: טונה, סלט ביצים, אבוקדו וגבינת שמנת. אפשר להוסיף סלמון." },
   { id: "d-quiche", cat: "deli", emoji: "🥧", bg: "#fff4d6", image: C + "quiches.jpg", name: "פלטת קישים", size: "20 יח'", desc: "קישים לבחירה: פטריות, בצל, בטטה, ברוקולי גבינות." },
   { id: "d-muffins", cat: "deli", emoji: "🧁", bg: "#e3f0d9", name: "פלטת מאפינס מלוחים", size: "20 יח'", desc: "מאפינס ברוקולי ובטטה." },
-  { id: "d-fillas", cat: "deli", emoji: "🥖", bg: "#fff4d6", name: "פלטת פילאס גבינה", size: "36 יח'", desc: "מקלות פילאס גבינה מלוחים." },
+  { id: "d-fillas", cat: "deli", emoji: "🥖", bg: "#fff4d6", image: C + "cheese-fillas.jpg", name: "פלטת פילאס גבינה", size: "36 יח'", desc: "מקלות פילאס גבינה מלוחים." },
 
   // כריכונים
   { id: "b-bagel", cat: "bagels", emoji: "🥯", bg: "#f3ecdf", name: "פלטת כריכי בייגל", size: "12 יח'",
