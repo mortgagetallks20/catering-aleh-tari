@@ -67,7 +67,7 @@ const EVENT_ITEMS = [
   { id: "d-fillas", cat: "deli", emoji: "🥖", bg: "#fff4d6", image: C + "cheese-fillas.jpg", name: "פלטת פילאס גבינה", size: "36 יח'", desc: "מקלות פילאס גבינה מלוחים." },
 
   // כריכונים
-  { id: "b-bagel", cat: "bagels", emoji: "🥯", bg: "#f3ecdf", name: "פלטת כריכי בייגל", size: "12 יח'",
+  { id: "b-bagel", cat: "bagels", emoji: "🥯", bg: "#f3ecdf", image: C + "bagel-platter-a.jpg", more: [C + "bagel-platter-b.jpg"], name: "פלטת כריכי בייגל", size: "12 יח'",
     desc: "חצאי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
   { id: "b-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת כריכי בייגל סלמון", size: "12 יח'",
     desc: "חצאי בייגל במילוי גבינת שמנת, סלמון מעושן וירקות." },
