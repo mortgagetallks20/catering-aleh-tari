@@ -97,7 +97,7 @@ const EVENT_ITEMS = [
   { id: "k-cookies", cat: "sweets", emoji: "🍪", bg: "#fff4d6", name: "פלטת מיקס עוגיות", size: "כ-48 יח'", desc: "מגוון עוגיות." },
   { id: "k-cornetto", cat: "sweets", emoji: "🥐", bg: "#fff4d6", image: C + "cornetto.jpg", name: "פלטת קורנטו", size: "16 יח'",
     desc: "קרואסוני חמאה בקרם שוקולד, פיסטוק ורושרס." },
-  { id: "k-fruit", cat: "sweets", emoji: "🍇", bg: "#e3f0d9", name: "פלטת פירות", desc: "מגוון פירות העונה." },
+  { id: "k-fruit", cat: "sweets", emoji: "🍇", bg: "#e3f0d9", image: C + "fruit-a.jpg", more: [C + "fruit-b.jpg", C + "fruit-c.jpg"], name: "פלטת פירות", desc: "מגוון פירות העונה." },
 
   // מנות חמות ושתייה
   { id: "h-penne", cat: "hot", emoji: "🍝", bg: "#fbeee4", name: "פסטה פנה", desc: "מגש פסטה פנה ברוטב לבחירה. מוגשת קרה, בכלי שמתאים לחימום.",
