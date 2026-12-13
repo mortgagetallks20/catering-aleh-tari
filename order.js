@@ -52,7 +52,7 @@ const EVENT_ITEMS = [
   // מגשי מעדנייה
   { id: "d-salads", cat: "deli", emoji: "🥣", bg: "#f3ecdf", image: C + "spreads-b.jpg", more: [C + "spreads-a.jpg"], name: "פלטת סלטים וממרחים",
     desc: "ביצים, אבוקדו, 2 סלטי טונה, פלפלים קלויים, פסטו, סלט בולגרית, גבינת שמנת וזיתים מתובלים." },
-  { id: "d-soft", cat: "deli", emoji: "🧀", bg: "#f3ecdf", name: "פלטת גבינות רכות", desc: "9 סוגים של גבינות שמנת." },
+  { id: "d-soft", cat: "deli", emoji: "🧀", bg: "#f3ecdf", image: C + "soft-cheese.jpg", name: "פלטת גבינות רכות", desc: "9 סוגים של גבינות שמנת." },
   { id: "d-hard", cat: "deli", emoji: "🧀", bg: "#fff4d6", image: C + "hard-cheese-a.jpg", more: [C + "hard-cheese-b.jpg"], name: "פלטת גבינות קשות",
     desc: "צהובה, בולגרית, כדורי מוצרלה ומגוון גבינות קשות מובחרות, בליווי פירות העונה." },
   { id: "d-veg", cat: "deli", emoji: "🥕", bg: "#e3f0d9", image: C + "veg-platter.jpg", more: [C + "veg-platters-many.jpg"], name: "פלטת ירקות", desc: "מגוון ירקות טריים חתוכים ומטבל ויניגרט." },
@@ -138,11 +138,8 @@ const PERSONAL_ITEMS = [
     desc: "בוחרים עד 10 רכיבים וירקות ורוטב לבחירה. את ההרכב כותבים בהערות להזמנה." },
 
   // ממרחים (באותה לשונית של הסלטים)
-  { id: "m-natural", cat: "salads", group: "ממרחים", emoji: "🧀", bg: "#f3ecdf", name: "שמנת טבעית",    desc: "ממרח גבינת שמנת טבעית." },
-  { id: "m-truffle", cat: "salads", group: "ממרחים", emoji: "🍄", bg: "#f3ecdf", name: "שמנת כמהין",    desc: "ממרח גבינת שמנת בטעם כמהין." },
-  { id: "m-pesto",   cat: "salads", group: "ממרחים", emoji: "🌿", bg: "#e8f4e0", name: "שמנת פסטו",     desc: "ממרח גבינת שמנת עם פסטו." },
-  { id: "m-garlic",  cat: "salads", group: "ממרחים", emoji: "🧄", bg: "#f4f1e8", name: "שמנת שום שמיר", desc: "ממרח גבינת שמנת עם שום ושמיר." },
-  { id: "m-salmon",  cat: "salads", group: "ממרחים", emoji: "🍣", bg: "#fde9e4", name: "שמנת סלמון קצוץ", desc: "ממרח גבינת שמנת עם סלמון מעושן קצוץ." },
+  { id: "m-cream", cat: "salads", group: "ממרחים", emoji: "🧀", bg: "#f3ecdf", name: "ממרח גבינת שמנת",
+    desc: "ממרח גבינת שמנת בטעם לבחירה.", opts: { label: "טעם", list: CREAMS } },
 
   // כריכים
   { id: "c-avocado", cat: "sandwiches", emoji: "🥑", bg: "#e3f0d9", image: "images/products/avocado-special.jpg",
