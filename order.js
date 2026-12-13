@@ -1,6 +1,7 @@
 /* =========================================================
    בריוש – עמוד הזמנה
-   קטגוריות ומנות, סל הזמנה ושליחה בוואטסאפ.
+   שני מסלולים: מגשי אירוח לאירועים (ברירת מחדל) והזמנה אישית.
+   קטגוריות ומנות, סל הזמנה משותף ושליחה בוואטסאפ.
    [להחלפה] מחירים (price) ותמונות (image) לכל מנה.
    ========================================================= */
 
@@ -24,17 +25,120 @@ const BASES = [
 // סוגי גבינת שמנת (לבחירה בכריך גבינת שמנת)
 const CREAMS = ["טבעית", "כמהין", "פסטו", "שום שמיר", "סלמון קצוץ"];
 
-// סדר הקטגוריות בבר. items ריק = יוצג "בקרוב"
+// שני מסלולי הזמנה: מגשי אירוח לאירועים (ברירת מחדל) והזמנה אישית
+const MODES = {
+  events:   { label: "מגשי אירוח לאירועים", hint: "מגשים וחבילות לפי כמות אנשים" },
+  personal: { label: "הזמנה אישית",          hint: "כריכים וסלטים בודדים" },
+};
+
+// סדר הקטגוריות בבר (לכל מסלול). items ריק = יוצג "בקרוב"
 const CATS = [
-  { id: "sandwiches", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה. סלמון מעושן וגבינת שמנת גם על קרואסון חמאה" },
-  { id: "salads",     label: "סלטים וממרחים",   title: "סלטים וממרחים", },
-  { id: "fruit",      label: "פירות וירקות",    title: "מגשי פירות וירקות" },
-  { id: "cakes",      label: "עוגות ועוגיות",   title: "עוגות ועוגיות" },
-  { id: "drinks",     label: "שתייה",           title: "שתייה" },
+  // --- מגשי אירוח לאירועים ---
+  { id: "packages", mode: "events", label: "חבילות אירוח",   title: "חבילות אירוח", sub: "חבילות מוכנות לפי כמות אנשים. אפשר להוסיף אליהן כל מגש מהתפריט", banner: "images/catering/packages-banner.jpg" },
+  { id: "deli",     mode: "events", label: "מגשי מעדנייה",   title: "מגשי מעדנייה" },
+  { id: "bagels",   mode: "events", label: "כריכונים",       title: "מגשי כריכונים" },
+  { id: "bowls",    mode: "events", label: "סלטים",          title: "סלטים גדולים להגשה" },
+  { id: "sweets",   mode: "events", label: "קינוחים ופירות", title: "קינוחים ופירות" },
+  { id: "hot",      mode: "events", label: "מנות חמות ושתייה", title: "מנות חמות ושתייה" },
+  // --- הזמנה אישית ---
+  { id: "sandwiches", mode: "personal", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה. סלמון מעושן וגבינת שמנת גם על קרואסון חמאה" },
+  { id: "salads",     mode: "personal", label: "סלטים וממרחים",   title: "סלטים וממרחים", },
+  { id: "fruit",      mode: "personal", label: "פירות וירקות",    title: "מגשי פירות וירקות" },
+  { id: "cakes",      mode: "personal", label: "עוגות ועוגיות",   title: "עוגות ועוגיות" },
+  { id: "drinks",     mode: "personal", label: "שתייה",           title: "שתייה" },
+];
+
+const C = "images/catering/";
+const EVENT_ITEMS = [
+  // חבילות אירוח – size: כמה אנשים, list: מה בחבילה, fit: מתאים ל
+  { id: "p-manhattan", cat: "packages", emoji: "🥯", bg: "#f3ecdf", name: "מנהטן", size: "ל-10 אנשים",
+    list: ["10 בייגל", "פלטת ירקות או סלט עלים", "פלטת ממרחים וגבינות שמנת", "פלטת קישים או פלטת רול טורטיות"] },
+  { id: "p-chelsea", cat: "packages", emoji: "🧁", bg: "#fde9e4", name: "צ'לסי", size: "חבילה מתוקה ל-10",
+    list: ["פלטת מאפינס מתוקים", "פלטת עוגות פאי", "פלטת פירות"] },
+  { id: "p-broadway", cat: "packages", emoji: "🥯", bg: "#f3ecdf", name: "ברודווי", size: "ל-20 אנשים",
+    list: ["20 בייגל", "2 פלטות ירקות או 2 סלטי עלים", "פלטת סלטים", "פלטת גבינות שמנת בטעמים", "2 פלטות קישים או 2 פלטות רול טורטיות"] },
+  { id: "p-brooklyn", cat: "packages", emoji: "🥐", bg: "#fff4d6", name: "ברוקלין", size: "ל-20 אנשים",
+    fit: "הפרשת חלה, קידוש, עלייה לתורה, ברית, חאלקה",
+    list: ["2 פלטות כריכי בייגל", "2 פלטות ירקות", "פלטת מקלות פילאס גבינה", "פלטת רול טורטיות", "פלטת קישים", "פלטת מיני רוגעלך", "פלטת פירות", "פלטת עוגות פאי"] },
+  { id: "p-vegas", cat: "packages", emoji: "🥂", bg: "#fde9e4", name: "לאס וגאס", size: "ל-25 אנשים", fit: "מסיבת רווקות",
+    list: ["25 בייגל", "פלטת ממרחים וגבינות שמנת", "פלטת גבינות קשות", "פלטת קישים", "פלטת ירקות", "פלטת מקלות פילאס גבינה", "סלט קראנץ' בטטה", "פלטת מאפינס מתוקים", "פלטת עוגות פאי"] },
+  { id: "p-wallstreet", cat: "packages", emoji: "💼", bg: "#e8f1fb", name: "וול סטריט", size: "ל-30 אנשים", fit: "אירועי משרד, ישיבות והאפי האוור",
+    list: ["פלטת כריכי בייגל", "פלטת כריכי בייגל סלמון", "פלטת כריכי בייגל מיוחדים", "2 פלטות ירקות", "פלטת קישים", "פלטת פילאס גבינה", "סלט קינואה", "סלט קראנץ' בטטה", "פלטת מיני רוגעלך", "פלטת מאפינס מתוקים", "פלטת פירות"] },
+  { id: "p-uppereast", cat: "packages", emoji: "🧀", bg: "#f3ecdf", name: "אפר איסט סייד", size: "ל-30 אנשים", fit: "אירוח משפחתי מפנק",
+    list: ["30 בייגל", "2 פלטות קישים", "2 פלטות ירקות", "פלטת ממרחים וגבינת שמנת", "פלטת גבינות קשות", "פלטת סלמון", "פלטת מקלות פילאס גבינה", "פלטת אנטיפסטי"] },
+  { id: "p-centralpark", cat: "packages", emoji: "🎈", bg: "#e3f0d9", name: "סנטרל פארק", size: "ל-30 אנשים", fit: "אירוע ילדים, יום הולדת, מסיבת כיתה",
+    list: ["2 פלטות כריכי בייגל", "2 פלטות כריכי בייגל ילדים", "פלטת מאפינס מלוחים", "2 פלטות ירקות", "פלטת מקלות פילאס גבינה", "פלטת מאפינס מתוקים", "פלטת קורנטו"] },
+  { id: "p-longisland", cat: "packages", emoji: "🥯", bg: "#f3ecdf", name: "לונג איילנד", size: "ל-40 אנשים",
+    list: ["40 בייגל", "2 פלטות ירקות או 2 סלטי עלים", "2 פלטות אנטיפסטי", "2 פלטות גבינות שמנת בטעמים", "2 פלטות סלטים", "2 פלטות קישים", "2 פלטות רול טורטיות"] },
+
+  // מגשי מעדנייה
+  { id: "d-salads", cat: "deli", emoji: "🥣", bg: "#f3ecdf", image: C + "spreads-b.jpg", more: [C + "spreads-a.jpg"], name: "פלטת סלטים וממרחים",
+    desc: "ביצים, אבוקדו, 2 סלטי טונה, פלפלים קלויים, פסטו, סלט בולגרית, גבינת שמנת וזיתים מתובלים." },
+  { id: "d-soft", cat: "deli", emoji: "🧀", bg: "#f3ecdf", name: "פלטת גבינות רכות", desc: "9 סוגים של גבינות שמנת." },
+  { id: "d-hard", cat: "deli", emoji: "🧀", bg: "#fff4d6", name: "פלטת גבינות קשות",
+    desc: "צהובה, בולגרית, כדורי מוצרלה ומגוון גבינות קשות מובחרות, בליווי פירות העונה." },
+  { id: "d-veg", cat: "deli", emoji: "🥕", bg: "#e3f0d9", image: C + "veg-platter.jpg", name: "פלטת ירקות", desc: "מגוון ירקות טריים חתוכים ומטבל ויניגרט." },
+  { id: "d-antipasti", cat: "deli", emoji: "🫑", bg: "#fbeee4", name: "פלטת אנטיפסטי", desc: "ירקות קלויים בתחמיץ שמן זית ושום." },
+  { id: "d-salmon", cat: "deli", emoji: "🍣", bg: "#fde9e4", name: "פלטת סלמון", desc: "סלמון מעושן בליווי בצל סגול ולימון." },
+  { id: "d-mixed", cat: "deli", emoji: "🥯", bg: "#f3ecdf", name: "פלטה מעורבת", desc: "10 בייגל, סלט טונה, סלט ביצים, אבוקדו, גבינת שמנת וירקות פרוסים." },
+  { id: "d-sabich", cat: "deli", emoji: "🍆", bg: "#efe6f3", name: "פלטת סביח", desc: "10 בייגל, פרוסות חציל, ביצים קשות, עגבנייה, בצל סגול, מלפפון חמוץ וטחינה." },
+  { id: "d-tortilla", cat: "deli", emoji: "🌯", bg: "#e8f4e0", name: "פלטת רול טורטיות", size: "24 יח'",
+    desc: "טורטיות מגולגלות במבחר טעמים: טונה, סלט ביצים, אבוקדו וגבינת שמנת. אפשר להוסיף סלמון." },
+  { id: "d-quiche", cat: "deli", emoji: "🥧", bg: "#fff4d6", name: "פלטת קישים", size: "20 יח'", desc: "קישים לבחירה: פטריות, בצל, בטטה, ברוקולי גבינות." },
+  { id: "d-muffins", cat: "deli", emoji: "🧁", bg: "#e3f0d9", name: "פלטת מאפינס מלוחים", size: "20 יח'", desc: "מאפינס ברוקולי ובטטה." },
+  { id: "d-fillas", cat: "deli", emoji: "🥖", bg: "#fff4d6", name: "פלטת פילאס גבינה", size: "36 יח'", desc: "מקלות פילאס גבינה מלוחים." },
+
+  // כריכונים
+  { id: "b-bagel", cat: "bagels", emoji: "🥯", bg: "#f3ecdf", name: "פלטת כריכי בייגל", size: "12 יח'",
+    desc: "חצאי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
+  { id: "b-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת כריכי בייגל סלמון", size: "12 יח'",
+    desc: "חצאי בייגל במילוי גבינת שמנת, סלמון מעושן וירקות." },
+  { id: "b-special", cat: "bagels", emoji: "🍄", bg: "#f3ecdf", name: "פלטת כריכי בייגל מיוחדים", size: "12 יח'",
+    desc: "חצאי בייגל במילוי פורטובלו, קפרזה, פרסקו וסביח." },
+  { id: "b-kids", cat: "bagels", emoji: "🍫", bg: "#fbeee4", name: "פלטת כריכי בייגל ילדים", size: "12 יח'", desc: "חצאי בייגל במילוי שוקולד." },
+  { id: "b-mini", cat: "bagels", emoji: "🥯", bg: "#fff4d6", name: "פלטת מיני כריכוני בייגל", size: "16 יח'",
+    desc: "רבעי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
+  { id: "b-mini-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת מיני כריכוני בייגל סלמון", size: "16 יח'",
+    desc: "גבינת שמנת, סלמון מעושן ובצל סגול." },
+  { id: "b-croissant", cat: "bagels", emoji: "🥐", bg: "#fff4d6", name: "פלטת כריכוני קרואסון", size: "16 יח'",
+    desc: "מגוון מילויים: סלט ביצים, שמנת כמהין עם ריבת בצל ורוקט, גבינת שמנת וחסה, סלמון מעושן עם גבינת שמנת ובצל סגול." },
+
+  // סלטים גדולים
+  { id: "w-green", cat: "bowls", emoji: "🥗", bg: "#e3f0d9", image: C + "salad-green.jpg", name: "סלט ירוק",
+    desc: "חסה, עגבניות שרי, גזר, מלפפון ובצל סגול, רוטב ויניגרט בצד." },
+  { id: "w-greek", cat: "bowls", emoji: "🫒", bg: "#e8f4e0", image: C + "salad-greek.jpg", name: "סלט יווני",
+    desc: "עגבניות שרי, מלפפון, חסה, בצל סגול, פלפלים, זיתי קלמטה, גבינה בולגרית, פסטו וזעתר, ברוטב שמן זית ולימון." },
+  { id: "w-batata", cat: "bowls", emoji: "🍠", bg: "#fbeee4", image: C + "salad-batata.jpg", name: "סלט קראנץ' בטטה",
+    desc: "חסה, עגבנייה, מלפפון, שעועית ירוקה, תערובת גרעינים, קרוטונים, גבינת פטה ובטטה אפויה, ברוטב שמן זית ולימון." },
+  { id: "w-quinoa", cat: "bowls", emoji: "🌾", bg: "#f3ecdf", image: C + "salad-quinoa.jpg", name: "סלט קינואה",
+    desc: "קינואה על מצע של חסה, בטטה אפויה, מלפפון, בצל ירוק, תערובת גרעינים ועשבי תיבול, ברוטב סירופ בלסמי מצומצם ושמן זית ולימון." },
+  { id: "w-sabich", cat: "bowls", emoji: "🍆", bg: "#efe6f3", image: C + "salad-sabich.jpg", name: "סלט סביח ישראלי",
+    desc: "חסה, עגבנייה, מלפפון, חומוס ובצל סגול בשמן זית ולימון, עם חציל קלוי, פרוסות ביצה, טחינה ופטרוזיליה." },
+  { id: "w-caesar", cat: "bowls", emoji: "🥬", bg: "#f2f5df", image: C + "salad-caesar.jpg", name: "סלט קיסר",
+    desc: "תערובת של חסות, שקדים, בצל סגול, קרוטונים ופרמזן, ברוטב קיסר." },
+  { id: "w-pasta", cat: "bowls", emoji: "🍝", bg: "#fff4d6", image: C + "salad-pasta.jpg", name: "סלט פסטה קר",
+    desc: "פסטה, פסטו, זיתים, בולגרית, פלפל קלוי ועגבניות שרי, ברוטב שמן זית ולימון." },
+
+  // קינוחים ופירות
+  { id: "k-muffins", cat: "sweets", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
+  { id: "k-pie", cat: "sweets", emoji: "🥧", bg: "#fbeee4", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
+  { id: "k-rugelach", cat: "sweets", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
+  { id: "k-cookies", cat: "sweets", emoji: "🍪", bg: "#fff4d6", name: "פלטת מיקס עוגיות", size: "כ-48 יח'", desc: "מגוון עוגיות." },
+  { id: "k-cornetto", cat: "sweets", emoji: "🥐", bg: "#fff4d6", name: "פלטת קורנטו", size: "16 יח'",
+    desc: "קרואסוני חמאה בקרם שוקולד, פיסטוק ורושרס." },
+  { id: "k-fruit", cat: "sweets", emoji: "🍇", bg: "#e3f0d9", name: "פלטת פירות", desc: "מגוון פירות העונה." },
+
+  // מנות חמות ושתייה
+  { id: "h-penne", cat: "hot", emoji: "🍝", bg: "#fbeee4", name: "פסטה פנה", desc: "מגש פסטה פנה ברוטב לבחירה. מוגשת קרה, בכלי שמתאים לחימום.",
+    opts: { label: "רוטב", list: ["עגבניות", "רוזה", "פסטו פרמזן", "שמנת פטריות", "שמנת סלמון מעושן"] } },
+  { id: "h-coffee", cat: "hot", emoji: "☕", bg: "#f3ecdf", name: "ערכת קפה", size: "ל-30 סועדים", desc: "ערכת קפה מלאה, כולל 4 קרטוני חלב לבחירה." },
+  { id: "h-soda", cat: "hot", emoji: "🥤", bg: "#e8f1fb", name: "שתייה קלה", size: "1.5 ליטר", desc: "בקבוק שתייה קלה." },
+  { id: "h-juice", cat: "hot", emoji: "🍋", bg: "#fff4d6", name: "מיץ תפוזים / לימונדה", size: "2 ליטר",
+    opts: { label: "סוג", list: ["מיץ תפוזים", "לימונדה"] }, desc: "מיץ תפוזים או לימונדה." },
 ];
 
 // image: "images/menu/xxx.jpg" – כשיש תמונה אמיתית. price: מספר בש"ח, או null עד שיעודכן.
-const ITEMS = [
+const PERSONAL_ITEMS = [
   // סלטים
   { id: "s-multigreen", cat: "salads", emoji: "🥗", bg: "#e3f0d9", vegan: true, image: "images/products/multigreen-1.jpg", more: ["images/products/multigreen-2.jpg"],
     name: "מולטי גרין",
@@ -98,6 +202,9 @@ const ITEMS = [
     desc: "גבינת שמנת לבחירה, עגבנייה, שמן זית וזעתר.",
     opts: { label: "סוג השמנת", list: CREAMS } },
 ];
+
+const ITEMS = [...EVENT_ITEMS, ...PERSONAL_ITEMS];
+const CAT_MODE = Object.fromEntries(CATS.map((c) => [c.id, c.mode]));
 
 /* ---------- עזרים ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -194,10 +301,16 @@ function itemRow(it) {
   if (isSandwich(it)) picks.push(picker(it, "base", "סוג לחם", basesFor(it).map((b) =>
     `<button type="button" role="radio" data-base="${b.id}" data-for="${it.id}" aria-checked="${(chosenBase[it.id] || "bagel") === b.id}">${b.label}</button>`).join(""),
     BASE_LABEL[chosenBase[it.id] || "bagel"]));
-  return `<article class="o-item" data-item="${it.id}">
-    <h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}</h3>
-    ${it.more && it.more.length ? gallery(it) : `<button type="button" class="o-thumb${it.image ? "" : " o-thumb-ph"}" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>`}
-    <p>${esc(it.desc)}</p>
+  const pkg = !!it.list;
+  const media = it.more && it.more.length ? gallery(it)
+    : (pkg && !it.image) ? ""   // חבילה בלי תמונה: כרטיס טקסט נקי
+    : `<button type="button" class="o-thumb${it.image ? "" : " o-thumb-ph"}" data-view="${it.id}" aria-label="הגדלת תמונה: ${esc(it.name)}">${thumb(it)}<span class="o-zoom" aria-hidden="true">⤢</span></button>`;
+  return `<article class="o-item${pkg ? " o-pkg" : ""}" data-item="${it.id}">
+    <h3>${esc(it.name)}${it.vegan ? ' <span class="o-tag">טבעוני</span>' : ""}${it.size ? ` <span class="o-size">${esc(it.size)}</span>` : ""}</h3>
+    ${media}
+    ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
+    ${pkg ? `<ul class="o-contents">${it.list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${it.fit ? `<p class="o-fit"><b>מתאים ל:</b> ${esc(it.fit)}</p>` : ""}
     <div class="o-actions">
       <div class="o-picks">${picks.map((x) => x.btn).join("")}</div>
       <div class="o-ctrl" data-ctrl="${it.id}"></div>
@@ -206,19 +319,36 @@ function itemRow(it) {
   </article>`;
 }
 
+let mode = new URLSearchParams(location.search).get("type") === "personal" ? "personal" : "events";
+
 function renderSections() {
-  $("[data-cats]").innerHTML = CATS.map((c, i) =>
+  const cats = CATS.filter((c) => c.mode === mode);
+  $$("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("[data-cats]").innerHTML = cats.map((c, i) =>
     `<a href="#cat-${c.id}" data-cat-link="${c.id}"${i === 0 ? ' class="active"' : ""}>${c.label}</a>`).join("");
-  $("[data-sections]").innerHTML = CATS.map((c) => {
+  $("[data-sections]").innerHTML = cats.map((c) => {
     const items = ITEMS.filter((i) => i.cat === c.id);
     const body = items.length
       ? items.map((it, i) => (it.group && it.group !== (items[i - 1] || {}).group ? `<h3 class="o-group">${esc(it.group)}</h3>` : "") + itemRow(it)).join("")
       : `<div class="o-soon"><span aria-hidden="true">🥐</span><p>המנות בקטגוריה הזו יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`;
     return `<section class="o-section" id="cat-${c.id}" data-section="${c.id}">
       <h2>${c.title}</h2>${c.sub ? `<p class="o-sub">${c.sub}</p>` : ""}
+      ${c.banner ? `<img class="o-banner" src="${esc(c.banner)}" alt="" loading="lazy">` : ""}
       <div class="o-list">${body}</div>
     </section>`;
   }).join("");
+}
+
+// מעבר בין "מגשי אירוח לאירועים" ל"הזמנה אישית" (הסל משותף לשניהם)
+function setMode(m) {
+  if (!MODES[m] || m === mode) return;
+  mode = m;
+  renderSections();
+  initGalleries();
+  renderControls();
+  history.replaceState(null, "", m === "personal" ? "?type=personal" : location.pathname);
+  window.scrollTo({ top: 0, behavior: "auto" });
+  spyReset();
 }
 
 function renderControls() {
@@ -249,7 +379,7 @@ function renderCart() {
           <div class="qty-ctrl"><button type="button" data-dec="${key}" aria-label="הפחתה">−</button><span>${q}</span><button type="button" data-inc="${key}" aria-label="הוספה">+</button></div>
         </div>`;
       }).join("")
-    : `<div class="cart-empty"><span class="big">🥐</span><p>הסל עדיין ריק.<br>בחרו סלטים וכריכים מהתפריט.</p></div>`;
+    : `<div class="cart-empty"><span class="big">🥐</span><p>הסל עדיין ריק.<br>בחרו מגשים ומנות מהתפריט.</p></div>`;
   $$("[data-send-wa], [data-clear]").forEach((b) => { b.disabled = !entries.length; b.style.opacity = entries.length ? 1 : .5; });
 }
 
@@ -312,20 +442,21 @@ function closeViewer() {
 }
 
 /* ---------- סימון הקטגוריה הפעילה בבר + גלילה מדויקת ---------- */
+let spyReset = () => {};
 function initScrollSpy() {
-  const links = Object.fromEntries($$("[data-cat-link]").map((a) => [a.dataset.catLink, a]));
-  const sections = $$("[data-section]");
+  const links = () => Object.fromEntries($$("[data-cat-link]").map((a) => [a.dataset.catLink, a]));
   const header = $(".o-header");
   const headerH = () => (header ? header.getBoundingClientRect().height : 0);
   let current = null;
   let lockUntil = 0;
 
   const setActive = (id) => {
-    if (!links[id] || id === current) return;
+    const L = links();
+    if (!L[id] || id === current) return;
     current = id;
-    Object.values(links).forEach((a) => a.classList.toggle("active", a === links[id]));
+    Object.values(L).forEach((a) => a.classList.toggle("active", a === L[id]));
     // מרכזים את הכפתור בבר אופקית בלבד (בלי לגעת בגלילת העמוד)
-    const a = links[id], track = a.parentElement;
+    const a = L[id], track = a.parentElement;
     if (track) {
       const ar = a.getBoundingClientRect(), tr = track.getBoundingClientRect();
       track.scrollTo({ left: track.scrollLeft + (ar.left + ar.width / 2) - (tr.left + tr.width / 2), behavior: "smooth" });
@@ -335,8 +466,10 @@ function initScrollSpy() {
   // הקטגוריה הפעילה = האחרונה שהכותרת שלה כבר עברה את תחתית הבר
   const onScroll = () => {
     if (Date.now() < lockUntil) return;
+    const sections = $$("[data-section]");
+    if (!sections.length) return;
     const line = headerH() + 90;
-    let id = sections[0] && sections[0].dataset.section;
+    let id = sections[0].dataset.section;
     sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.dataset.section; });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
       id = sections[sections.length - 1].dataset.section;
@@ -344,25 +477,26 @@ function initScrollSpy() {
     setActive(id);
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  spyReset = () => { current = null; lockUntil = 0; onScroll(); };
 
   // לחיצה על קטגוריה: מסמנים מיד וגוללים כך שהכותרת שלה תתחיל בדיוק מתחת לבר
-  Object.entries(links).forEach(([id, a]) => {
-    a.addEventListener("click", (e) => {
-      const sec = document.getElementById(`cat-${id}`);
-      if (!sec) return;
-      e.preventDefault();
-      setActive(id);
-      lockUntil = Date.now() + 1500;
-      const head = sec.querySelector("h2, h3") || sec;
-      const target = () => Math.max(0, head.getBoundingClientRect().top + window.scrollY - headerH() - 16);
-      window.scrollTo({ top: target(), behavior: "smooth" });
-      // בדיקת ביטחון: אם הגלילה החלקה נעצרה באמצע (קורה בחלק מהטלפונים) – משלימים אותה
-      [700, 1300].forEach((ms) => setTimeout(() => {
-        const t = target();
-        if (Math.abs(window.scrollY - t) > 6) window.scrollTo({ top: t, behavior: "auto" });
-      }, ms));
-      history.replaceState(null, "", `#cat-${id}`);
-    });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-cat-link]");
+    if (!a) return;
+    const id = a.dataset.catLink;
+    const sec = document.getElementById(`cat-${id}`);
+    if (!sec) return;
+    e.preventDefault();
+    setActive(id);
+    lockUntil = Date.now() + 1500;
+    const head = sec.querySelector("h2, h3") || sec;
+    const target = () => Math.max(0, head.getBoundingClientRect().top + window.scrollY - headerH() - 16);
+    window.scrollTo({ top: target(), behavior: "smooth" });
+    // בדיקת ביטחון: אם הגלילה החלקה נעצרה באמצע (קורה בחלק מהטלפונים) – משלימים אותה
+    [700, 1300].forEach((ms) => setTimeout(() => {
+      const t = target();
+      if (Math.abs(window.scrollY - t) > 6) window.scrollTo({ top: t, behavior: "auto" });
+    }, ms));
   });
   onScroll();
 }
@@ -380,6 +514,8 @@ function init() {
   $$("[data-phone-text]").forEach((s) => { s.textContent = CONFIG.phoneDisplay; });
 
   document.addEventListener("click", (e) => {
+    const md = e.target.closest("[data-mode]");
+    if (md) { setMode(md.dataset.mode); return; }
     const view = e.target.closest("[data-view]");
     const step = e.target.closest("[data-gal-step]");
     if (step) {

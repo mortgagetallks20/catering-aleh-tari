@@ -157,3 +157,37 @@ button.o-thumb { position: relative; padding: 0; border: 0; background: none; cu
 .o-dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 .o-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.6); box-shadow: 0 0 3px rgba(0,0,0,.3); }
 .o-dots span.on { background: #fff; }
+
+/* ---------- בחירת מסלול: מגשי אירוח לאירועים / הזמנה אישית ---------- */
+.o-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 1.1rem 0 0; }
+.o-modes button {
+  font: inherit; cursor: pointer; text-align: center; border-radius: 16px; padding: .7rem .6rem .6rem;
+  background: var(--paper); color: var(--brown); border: 1.5px solid var(--line); transition: background .2s, color .2s, border-color .2s;
+  display: flex; flex-direction: column; align-items: center; gap: .05rem; line-height: 1.25;
+}
+.o-modes b { font-family: var(--serif); font-size: 1.12rem; font-weight: 700; }
+.o-modes small { font-size: .78rem; color: var(--muted); }
+.o-modes button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: #fff; box-shadow: 0 6px 16px -10px rgba(46, 28, 14, .7); }
+.o-modes button[aria-pressed="true"] small { color: rgba(255, 255, 255, .8); }
+
+/* ---------- תמונת פתיחה לקטגוריה ---------- */
+.o-banner { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 18px; margin: 1rem 0 0; }
+
+/* ---------- גודל המגש / לכמה אנשים ---------- */
+.o-size { display: inline-block; vertical-align: middle; margin-inline-start: .35rem; font-family: Heebo, sans-serif; font-size: .78rem; font-weight: 500; color: var(--brown); background: var(--gold-soft); border: 1px solid var(--gold); padding: .15rem .75rem; border-radius: 999px; }
+
+/* ---------- כרטיס חבילת אירוח (תוכן החבילה) ---------- */
+.o-pkg > h3 { font-size: 1.55rem; }
+.o-contents { list-style: none; margin: 0; padding: .85rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
+.o-contents li { position: relative; padding: .22rem 1.1rem .22rem 0; font-size: .95rem; color: #4d3a2c; }
+.o-contents li::before { content: ""; position: absolute; right: .15rem; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.o-item > .o-fit { margin: .6rem 0 .2rem; font-size: .88rem; color: var(--muted); }
+.o-item > .o-fit b { color: var(--brown); font-weight: 500; }
+.o-pkg .o-actions { margin-top: .7rem; }
+
+@media (max-width: 639px) {
+  .o-modes { gap: .45rem; margin-top: .9rem; }
+  .o-modes button { padding: .45rem .4rem .4rem; border-radius: 14px; }
+  .o-modes b { font-size: 1rem; }
+  .o-modes small { font-size: .7rem; }
+}
