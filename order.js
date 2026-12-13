@@ -78,7 +78,7 @@ const EVENT_ITEMS = [
     desc: "רבעי בייגל במילוי סלט טונה, סלט ביצים, סלט אבוקדו וגבינת שמנת." },
   { id: "b-mini-salmon", cat: "bagels", emoji: "🍣", bg: "#fde9e4", name: "פלטת מיני כריכוני בייגל סלמון", size: "16 יח'",
     desc: "גבינת שמנת, סלמון מעושן ובצל סגול." },
-  { id: "b-croissant", cat: "bagels", emoji: "🥐", bg: "#fff4d6", name: "פלטת כריכוני קרואסון", size: "16 יח'",
+  { id: "b-croissant", cat: "bagels", emoji: "🥐", bg: "#fff4d6", image: C + "croissant-sandwiches.jpg", name: "פלטת כריכוני קרואסון", size: "16 יח'",
     desc: "מגוון מילויים: סלט ביצים, שמנת כמהין עם ריבת בצל ורוקט, גבינת שמנת וחסה, סלמון מעושן עם גבינת שמנת ובצל סגול." },
 
   // סלטים גדולים
@@ -99,10 +99,10 @@ const EVENT_ITEMS = [
 
   // קינוחים ופירות
   { id: "k-muffins", cat: "sweets", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
-  { id: "k-pie", cat: "sweets", emoji: "🥧", bg: "#fbeee4", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
+  { id: "k-pie", cat: "sweets", emoji: "🥧", bg: "#fbeee4", image: C + "pie-mix.jpg", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
   { id: "k-rugelach", cat: "sweets", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
   { id: "k-cookies", cat: "sweets", emoji: "🍪", bg: "#fff4d6", name: "פלטת מיקס עוגיות", size: "כ-48 יח'", desc: "מגוון עוגיות." },
-  { id: "k-cornetto", cat: "sweets", emoji: "🥐", bg: "#fff4d6", name: "פלטת קורנטו", size: "16 יח'",
+  { id: "k-cornetto", cat: "sweets", emoji: "🥐", bg: "#fff4d6", image: C + "cornetto.jpg", name: "פלטת קורנטו", size: "16 יח'",
     desc: "קרואסוני חמאה בקרם שוקולד, פיסטוק ורושרס." },
   { id: "k-fruit", cat: "sweets", emoji: "🍇", bg: "#e3f0d9", name: "פלטת פירות", desc: "מגוון פירות העונה." },
 
