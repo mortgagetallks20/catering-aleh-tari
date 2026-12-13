@@ -138,8 +138,8 @@ const PERSONAL_ITEMS = [
     desc: "בוחרים עד 10 רכיבים וירקות ורוטב לבחירה. את ההרכב כותבים בהערות להזמנה." },
 
   // ממרחים (באותה לשונית של הסלטים)
-  { id: "m-cream", cat: "salads", group: "ממרחים", emoji: "🧀", bg: "#f3ecdf", name: "ממרח גבינת שמנת",
-    desc: "ממרח גבינת שמנת בטעם לבחירה.", opts: { label: "טעם", list: CREAMS } },
+  { id: "m-cream", cat: "salads", group: "ממרחים", emoji: "🧀", bg: "#f3ecdf", image: C + "cream-cheese-5.jpg", name: "ממרח גבינת שמנת",
+    desc: "ממרח גבינת שמנת בטעם לבחירה: טבעית, כמהין, פסטו, שום שמיר או סלמון קצוץ.", opts: { label: "טעם", list: CREAMS } },
 
   // כריכים
   { id: "c-avocado", cat: "sandwiches", emoji: "🥑", bg: "#e3f0d9", image: "images/products/avocado-special.jpg",
@@ -233,9 +233,14 @@ const lineName = (key) => {
 function imgFor(it) {
   return (it.imgBy && it.imgBy[chosenBase[it.id] || "bagel"]) || it.image;
 }
+// בכרטיס: תמונות המגשים (images/catering/) מגיעות בגרסה חתוכה צמוד למגש מתוך t/
+function cardSrc(it) {
+  const src = imgFor(it);
+  return src && src.startsWith(C) ? C + "t/" + src.slice(C.length) : src;
+}
 function thumb(it) {
   return it.image
-    ? `<img src="${esc(imgFor(it))}" alt="${esc(it.name)}" loading="lazy" data-img-for="${it.id}">`
+    ? `<img src="${esc(cardSrc(it))}" alt="${esc(it.name)}" loading="lazy" data-img-for="${it.id}">`
     : `<span class="o-ph" style="background:${it.bg}" aria-hidden="true"><span>${it.emoji}</span><small>תמונה בקרוב</small></span>`;
 }
 
@@ -366,7 +371,7 @@ function renderControls() {
   });
   $$("[data-base]").forEach((b) => b.setAttribute("aria-checked", (chosenBase[b.dataset.for] || "bagel") === b.dataset.base));
   $$("[data-opt]").forEach((b) => b.setAttribute("aria-checked", (chosenOpt[b.dataset.for] || 0) === +b.dataset.opt));
-  $$("[data-img-for]").forEach((img) => { const src = imgFor(BY_ID[img.dataset.imgFor]); if (img.getAttribute("src") !== src) img.src = src; });
+  $$("[data-img-for]").forEach((img) => { const src = cardSrc(BY_ID[img.dataset.imgFor]); if (img.getAttribute("src") !== src) img.src = src; });
   $$("[data-pick-label]").forEach((el) => {
     const [id, kind] = el.dataset.pickLabel.split(/-(?=base$|opt$)/);
     el.textContent = kind === "base" ? BASE_LABEL[chosenBase[id] || "bagel"] : BY_ID[id].opts.list[chosenOpt[id] || 0];
