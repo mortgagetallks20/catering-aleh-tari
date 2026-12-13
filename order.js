@@ -296,10 +296,16 @@ function itemRow(it) {
 
 let mode = new URLSearchParams(location.search).get("type") === "personal" ? "personal" : "events";
 
+// תמונה מוקטנת וחתוכה צמוד למגש (images/catering/t/) כדי שכל המגשים ייראו באותו גודל ברשת
+function tileImg(it) {
+  if (!it.image || !it.image.startsWith(C)) return thumb(it);
+  return `<img src="${esc(C + "t/" + it.image.slice(C.length))}" alt="${esc(it.name)}" loading="lazy">`;
+}
+
 // כרטיס קטן לרשת (מגשי אירוח): תמונה, שם, גודל וכפתור + . לחיצה פותחת חלון גדול עם הכל
 function itemTile(it) {
   return `<article class="o-tile" data-item="${it.id}">
-    <button type="button" class="o-tile-media" data-view="${it.id}" aria-label="פרטים: ${esc(it.name)}">${thumb(it)}</button>
+    <button type="button" class="o-tile-media" data-view="${it.id}" aria-label="פרטים: ${esc(it.name)}">${tileImg(it)}</button>
     <div class="o-tile-body">
       <button type="button" class="o-tile-name" data-view="${it.id}">${esc(it.name)}</button>
       <div class="o-tile-row">
