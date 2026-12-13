@@ -53,7 +53,7 @@ const EVENT_ITEMS = [
   { id: "d-salads", cat: "deli", emoji: "🥣", bg: "#f3ecdf", image: C + "spreads-b.jpg", more: [C + "spreads-a.jpg"], name: "פלטת סלטים וממרחים",
     desc: "ביצים, אבוקדו, 2 סלטי טונה, פלפלים קלויים, פסטו, סלט בולגרית, גבינת שמנת וזיתים מתובלים." },
   { id: "d-soft", cat: "deli", emoji: "🧀", bg: "#f3ecdf", name: "פלטת גבינות רכות", desc: "9 סוגים של גבינות שמנת." },
-  { id: "d-hard", cat: "deli", emoji: "🧀", bg: "#fff4d6", name: "פלטת גבינות קשות",
+  { id: "d-hard", cat: "deli", emoji: "🧀", bg: "#fff4d6", image: C + "hard-cheese-a.jpg", more: [C + "hard-cheese-b.jpg"], name: "פלטת גבינות קשות",
     desc: "צהובה, בולגרית, כדורי מוצרלה ומגוון גבינות קשות מובחרות, בליווי פירות העונה." },
   { id: "d-veg", cat: "deli", emoji: "🥕", bg: "#e3f0d9", image: C + "veg-platter.jpg", more: [C + "veg-platters-many.jpg"], name: "פלטת ירקות", desc: "מגוון ירקות טריים חתוכים ומטבל ויניגרט." },
   { id: "d-antipasti", cat: "deli", emoji: "🫑", bg: "#fbeee4", image: C + "antipasti-2.jpg", name: "פלטת אנטיפסטי", desc: "ירקות קלויים בתחמיץ שמן זית ושום." },
