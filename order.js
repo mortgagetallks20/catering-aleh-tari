@@ -56,7 +56,7 @@ const EVENT_ITEMS = [
   { id: "d-hard", cat: "deli", emoji: "🧀", bg: "#fff4d6", name: "פלטת גבינות קשות",
     desc: "צהובה, בולגרית, כדורי מוצרלה ומגוון גבינות קשות מובחרות, בליווי פירות העונה." },
   { id: "d-veg", cat: "deli", emoji: "🥕", bg: "#e3f0d9", image: C + "veg-platter.jpg", more: [C + "veg-platters-many.jpg"], name: "פלטת ירקות", desc: "מגוון ירקות טריים חתוכים ומטבל ויניגרט." },
-  { id: "d-antipasti", cat: "deli", emoji: "🫑", bg: "#fbeee4", image: C + "antipasti.jpg", name: "פלטת אנטיפסטי", desc: "ירקות קלויים בתחמיץ שמן זית ושום." },
+  { id: "d-antipasti", cat: "deli", emoji: "🫑", bg: "#fbeee4", image: C + "antipasti-2.jpg", name: "פלטת אנטיפסטי", desc: "ירקות קלויים בתחמיץ שמן זית ושום." },
   { id: "d-salmon", cat: "deli", emoji: "🍣", bg: "#fde9e4", image: C + "salmon.jpg", name: "פלטת סלמון", desc: "סלמון מעושן בליווי בצל סגול ולימון." },
   { id: "d-mixed", cat: "deli", emoji: "🥯", bg: "#f3ecdf", image: C + "mixed.jpg", name: "פלטה מעורבת", desc: "10 בייגל, סלט טונה, סלט ביצים, אבוקדו, גבינת שמנת וירקות פרוסים." },
   { id: "d-sabich", cat: "deli", emoji: "🍆", bg: "#efe6f3", image: C + "sabich-platter.jpg", name: "פלטת סביח", desc: "10 בייגל, פרוסות חציל, ביצים קשות, עגבנייה, בצל סגול, מלפפון חמוץ וטחינה." },
