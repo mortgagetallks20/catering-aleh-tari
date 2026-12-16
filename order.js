@@ -328,12 +328,12 @@ function renderSectionsInner() {
       ? items.map((it, i) => (it.group && it.group !== (items[i - 1] || {}).group ? `<h3 class="o-group">${esc(it.group)}</h3>` : "") + (c.mode === "events" ? itemTile(it) : itemRow(it))).join("")
       : `<div class="o-soon"><span aria-hidden="true">🥐</span><p>המנות בקטגוריה הזו יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`;
     if (c.subs) {
-      const cur = subChoice[c.id] || c.subs[0];
-      const soon = c.subs.filter((sb) => !items.some((it) => it.sub === sb)).map((sb) =>
+      const cur = subChoice[c.id] || subsOf(c)[0];
+      const soon = subsOf(c).filter((sb) => !items.some((it) => it.sub === sb)).map((sb) =>
         `<div class="o-soon" data-sub="${esc(sb)}"><span aria-hidden="true">🥐</span><p>המנות כאן יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`).join("");
       return `<section class="o-section o-has-subs" id="cat-${c.id}" data-section="${c.id}">
       <h2 class="o-vh">${c.title}</h2>
-      <nav class="o-subcats" aria-label="סוגי ${esc(c.title)}"><div class="o-subcats-track">${c.subs.map((sb) =>
+      <nav class="o-subcats" aria-label="סוגי ${esc(c.title)}"><div class="o-subcats-track">${subsOf(c).map((sb) =>
         `<button type="button" data-subcat="${esc(sb)}" data-subcat-for="${c.id}" aria-pressed="${sb === cur}">${esc(sb)}</button>`).join("")}</div></nav>
       <div class="o-list o-grid" data-sub-list="${c.id}">${body}${soon}</div>
     </section>`;
@@ -348,11 +348,14 @@ function renderSectionsInner() {
 
 // קטגוריות-משנה (למשל בקינוחים): מציגים רק את המנות של הכפתור שנבחר
 const subChoice = {};
+// כלל של שימי: "פירות" תמיד אחרון בבר, גם כשמוסיפים קטגוריות חדשות
+const LAST_SUB = "פירות";
+const subsOf = (c) => [...c.subs.filter((x) => x !== LAST_SUB), ...(c.subs.includes(LAST_SUB) ? [LAST_SUB] : [])];
 function applySubs() {
   $$("[data-sub-list]").forEach((list) => {
     const cid = list.dataset.subList;
     const c = CATS.find((x) => x.id === cid);
-    const cur = subChoice[cid] || c.subs[0];
+    const cur = subChoice[cid] || subsOf(c)[0];
     list.querySelectorAll("[data-sub]").forEach((el) => { el.hidden = el.dataset.sub !== cur; });
     $$(`[data-subcat-for="${cid}"]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset.subcat === cur));
   });
