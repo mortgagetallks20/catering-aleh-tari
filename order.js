@@ -92,6 +92,8 @@ const EVENT_ITEMS = [
   // קינוחים ופירות
   { id: "k-croissant-strawberry", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#fde9e4", image: C + "croissant-strawberry.jpg", name: "קרואסון תותים וקרם פטיסייר", size: "16 יח'",
     desc: "קרואסוני חמאה במילוי קרם פטיסייר ותותים טריים." },
+  { id: "k-pain-suisse", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", image: C + "pain-suisse.jpg", name: "פאן סויס קרם פטיסייר ושוקולד חלב", size: "16 יח'",
+    desc: "מאפה בצק עלים חמאה במילוי קרם פטיסייר ושוקולד חלב." },
   { id: "k-muffins", cat: "sweets", sub: "מאפים", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
   { id: "k-pie", cat: "sweets", sub: "טארטים", emoji: "🥧", bg: "#fbeee4", image: C + "pie-mix.jpg", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
   { id: "k-rugelach", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
