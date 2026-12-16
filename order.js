@@ -98,6 +98,8 @@ const EVENT_ITEMS = [
     desc: "קרואסוני חמאה קלאסיים, פריכים ואווריריים." },
   { id: "k-pain-chocolat", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", image: C + "pain-chocolat.jpg", name: "פאן שוקולה חלב", size: "12 יח'",
     desc: "מאפה בצק עלים חמאה במילוי שוקולד חלב." },
+  { id: "k-cinnamon", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", image: C + "cinnamon.jpg", name: "קורון קינמון", size: "12 יח'",
+    desc: "מאפה בצק עלים חמאה מגולגל, עם מילוי ופירורי קינמון." },
   { id: "k-muffins", cat: "sweets", sub: "מאפים", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
   { id: "k-pie", cat: "sweets", sub: "טארטים", emoji: "🥧", bg: "#fbeee4", image: C + "pie-mix.jpg", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
   { id: "k-rugelach", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
