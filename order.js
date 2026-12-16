@@ -374,8 +374,7 @@ function setMode(m) {
   initGalleries();
   renderControls();
   history.replaceState(null, "", m === "personal" ? "?type=personal" : location.pathname);
-  window.scrollTo({ top: 0, behavior: "auto" });
-  spyReset();
+  showCat(activeCat[mode], true);
 }
 
 function renderControls() {
@@ -493,64 +492,33 @@ function closeViewer() {
   setTimeout(() => { v.hidden = true; }, 200);
 }
 
-/* ---------- סימון הקטגוריה הפעילה בבר + גלילה מדויקת ---------- */
-let spyReset = () => {};
-function initScrollSpy() {
-  const links = () => Object.fromEntries($$("[data-cat-link]").map((a) => [a.dataset.catLink, a]));
-  const header = $(".o-header");
-  const headerH = () => (header ? header.getBoundingClientRect().height : 0);
-  let current = null;
-  let lockUntil = 0;
-
-  const setActive = (id) => {
-    const L = links();
-    if (!L[id] || id === current) return;
-    current = id;
-    Object.values(L).forEach((a) => a.classList.toggle("active", a === L[id]));
-    // מרכזים את הכפתור בבר אופקית בלבד (בלי לגעת בגלילת העמוד)
-    const a = L[id], track = a.parentElement;
-    if (track) {
-      const ar = a.getBoundingClientRect(), tr = track.getBoundingClientRect();
-      track.scrollTo({ left: track.scrollLeft + (ar.left + ar.width / 2) - (tr.left + tr.width / 2), behavior: "smooth" });
-    }
-  };
-
-  // הקטגוריה הפעילה = האחרונה שהכותרת שלה כבר עברה את תחתית הבר
-  const onScroll = () => {
-    if (Date.now() < lockUntil) return;
-    const sections = $$("[data-section]");
-    if (!sections.length) return;
-    const line = headerH() + 90;
-    let id = sections[0].dataset.section;
-    sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.dataset.section; });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-      id = sections[sections.length - 1].dataset.section;
-    }
-    setActive(id);
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  spyReset = () => { current = null; lockUntil = 0; onScroll(); };
-
-  // לחיצה על קטגוריה: מסמנים מיד וגוללים כך שהכותרת שלה תתחיל בדיוק מתחת לבר
+/* ---------- לשוניות: כל קטגוריה מוצגת לבד, כמו דף נפרד (בקשת שימי) ---------- */
+const activeCat = {};                       // { mode: catId }
+function showCat(id, scroll) {
+  const secs = $$("[data-section]");
+  if (!secs.length) return;
+  if (!secs.some((s) => s.dataset.section === id)) id = secs[0].dataset.section;
+  activeCat[mode] = id;
+  secs.forEach((s) => { s.hidden = s.dataset.section !== id; });
+  $$("[data-cat-link]").forEach((a) => a.classList.toggle("active", a.dataset.catLink === id));
+  // מרכזים את הלשונית בבר אופקית
+  const a = $(`[data-cat-link="${id}"]`), track = a && a.parentElement;
+  if (track) {
+    const ar = a.getBoundingClientRect(), tr = track.getBoundingClientRect();
+    track.scrollTo({ left: track.scrollLeft + (ar.left + ar.width / 2) - (tr.left + tr.width / 2), behavior: scroll ? "smooth" : "auto" });
+  }
+  if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
+}
+function initTabs() {
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-cat-link]");
     if (!a) return;
-    const id = a.dataset.catLink;
-    const sec = document.getElementById(`cat-${id}`);
-    if (!sec) return;
     e.preventDefault();
-    setActive(id);
-    lockUntil = Date.now() + 1500;
-    const head = sec.querySelector("h2, h3") || sec;
-    const target = () => Math.max(0, head.getBoundingClientRect().top + window.scrollY - headerH() - 16);
-    window.scrollTo({ top: target(), behavior: "smooth" });
-    // בדיקת ביטחון: אם הגלילה החלקה נעצרה באמצע (קורה בחלק מהטלפונים) – משלימים אותה
-    [700, 1300].forEach((ms) => setTimeout(() => {
-      const t = target();
-      if (Math.abs(window.scrollY - t) > 6) window.scrollTo({ top: t, behavior: "auto" });
-    }, ms));
+    showCat(a.dataset.catLink, true);
+    history.replaceState(null, "", location.search + `#cat-${a.dataset.catLink}`);
   });
-  onScroll();
+  const fromHash = (location.hash.match(/^#cat-(.+)$/) || [])[1];
+  showCat(fromHash || activeCat[mode], false);
 }
 
 /* ---------- אתחול ---------- */
@@ -561,7 +529,7 @@ function init() {
   initGalleries();
   cart.load();
   render();
-  initScrollSpy();
+  initTabs();
 
   $$("[data-wa-link]").forEach((a) => { a.href = `https://wa.me/${CONFIG.whatsappNumber}`; a.target = "_blank"; a.rel = "noopener"; });
   $$("[data-phone-link]").forEach((a) => { a.href = `tel:${CONFIG.phoneHref}`; });
@@ -576,8 +544,8 @@ function init() {
       const tr = sc.parentElement, ar = sc.getBoundingClientRect(), trr = tr.getBoundingClientRect();
       tr.scrollTo({ left: tr.scrollLeft + (ar.left + ar.width / 2) - (trr.left + trr.width / 2), behavior: "smooth" });
       const sec = sc.closest("[data-section]");
-      const top = sec.getBoundingClientRect().top + window.scrollY - $(".o-header").getBoundingClientRect().height - 8;
-      if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top, behavior: "smooth" });
+      const top = Math.max(0, sec.getBoundingClientRect().top + window.scrollY - $(".o-header").getBoundingClientRect().height - 8);
+      if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
       return;
     }
     const md = e.target.closest("[data-mode]");

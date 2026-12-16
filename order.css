@@ -233,3 +233,4 @@ button.o-thumb { position: relative; padding: 0; border: 0; background: none; cu
 .o-subcats-track button[aria-pressed="true"] { background: var(--gold); color: #fff; }
 .o-grid [hidden] { display: none !important; }
 .o-grid > .o-soon { grid-column: 1 / -1; }
+.o-section[hidden] { display: none; }
