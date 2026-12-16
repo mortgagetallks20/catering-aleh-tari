@@ -90,6 +90,8 @@ const EVENT_ITEMS = [
     desc: "פסטה, פסטו, זיתים, בולגרית, פלפל קלוי ועגבניות שרי, ברוטב שמן זית ולימון." },
 
   // קינוחים ופירות
+  { id: "k-croissant-strawberry", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#fde9e4", image: C + "croissant-strawberry.jpg", name: "מגש קרואסון תות וקרם", size: "16 יח'",
+    desc: "קרואסוני חמאה במילוי קרם ותותים טריים." },
   { id: "k-muffins", cat: "sweets", sub: "מאפים", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
   { id: "k-pie", cat: "sweets", sub: "טארטים", emoji: "🥧", bg: "#fbeee4", image: C + "pie-mix.jpg", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
   { id: "k-rugelach", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
