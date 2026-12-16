@@ -216,3 +216,20 @@ button.o-thumb { position: relative; padding: 0; border: 0; background: none; cu
 .o-viewer-opts[hidden] { display: none; }
 .o-viewer-opts button { font: inherit; font-size: .88rem; padding: .35rem .85rem; border-radius: 999px; cursor: pointer; background: var(--paper); color: var(--brown); border: 1px solid var(--line); }
 .o-viewer-opts button[aria-checked="true"] { background: var(--brown); border-color: var(--brown); color: #fff; }
+
+/* ---------- בר קטגוריות-משנה (קינוחים): נגלל לצדדים ונדבק מתחת לבר העליון ---------- */
+.o-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.o-has-subs .o-list.o-grid { margin-top: .9rem; }
+.o-subcats { position: sticky; top: var(--o-hdr, 120px); z-index: 40; background: var(--cream); padding: .4rem 0; margin-top: .2rem; }
+.o-subcats-track {
+  display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: .25rem;
+}
+.o-subcats-track::-webkit-scrollbar { display: none; }
+.o-subcats-track button {
+  flex: 1 0 auto; font: inherit; font-family: var(--serif); font-weight: 700; font-size: 1rem; white-space: nowrap; cursor: pointer;
+  color: var(--brown); background: transparent; border: 0; border-radius: 999px; padding: .42rem 1rem; transition: background .2s, color .2s;
+}
+.o-subcats-track button[aria-pressed="true"] { background: var(--gold); color: #fff; }
+.o-grid [hidden] { display: none !important; }
+.o-grid > .o-soon { grid-column: 1 / -1; }

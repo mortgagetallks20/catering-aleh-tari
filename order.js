@@ -37,7 +37,8 @@ const CATS = [
   { id: "deli",     mode: "events", label: "מגשי מעדנייה",   title: "מגשי מעדנייה" },
   { id: "bagels",   mode: "events", label: "כריכונים",       title: "מגשי כריכונים" },
   { id: "bowls",    mode: "events", label: "סלטים",          title: "סלטים גדולים להגשה" },
-  { id: "sweets",   mode: "events", label: "קינוחים ופירות", title: "קינוחים ופירות" },
+  // subs: בר קטגוריות-משנה (נגלל לצדדים) במקום הכותרת. כל מנה בקטגוריה מקבלת sub
+  { id: "sweets",   mode: "events", label: "קינוחים", title: "קינוחים", subs: ["מאפים", "עוגות בחושות", "טארטים", "עוגות שמרים", "פירות"] },
   { id: "hot",      mode: "events", label: "משקאות", title: "משקאות" },
   // --- הזמנה אישית ---
   { id: "sandwiches", mode: "personal", label: "כריכים",          title: "כריכים", sub: "כל כריך לבחירה על בייגל או לחם: מחמצת, כוסמין, שיפון או חיטה מלאה. סלמון מעושן וגבינת שמנת גם על קרואסון חמאה" },
@@ -89,13 +90,13 @@ const EVENT_ITEMS = [
     desc: "פסטה, פסטו, זיתים, בולגרית, פלפל קלוי ועגבניות שרי, ברוטב שמן זית ולימון." },
 
   // קינוחים ופירות
-  { id: "k-muffins", cat: "sweets", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
-  { id: "k-pie", cat: "sweets", emoji: "🥧", bg: "#fbeee4", image: C + "pie-mix.jpg", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
-  { id: "k-rugelach", cat: "sweets", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
-  { id: "k-cookies", cat: "sweets", emoji: "🍪", bg: "#fff4d6", name: "פלטת מיקס עוגיות", size: "כ-48 יח'", desc: "מגוון עוגיות." },
-  { id: "k-cornetto", cat: "sweets", emoji: "🥐", bg: "#fff4d6", image: C + "cornetto.jpg", name: "פלטת קורנטו", size: "16 יח'",
+  { id: "k-muffins", cat: "sweets", sub: "מאפים", emoji: "🧁", bg: "#fde9e4", name: "פלטת מאפינס מתוקים", size: "20 יח'", desc: "מגוון מאפינס מתוקים." },
+  { id: "k-pie", cat: "sweets", sub: "טארטים", emoji: "🥧", bg: "#fbeee4", image: C + "pie-mix.jpg", name: "פלטת עוגות פאי", size: "20 יח'", desc: "מגוון עוגות פאי אישיות." },
+  { id: "k-rugelach", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#f3ecdf", name: "מיני רוגעלך שוקולד", size: "36 יח'", desc: "מיני רוגעלך במילוי שוקולד." },
+  { id: "k-cookies", cat: "sweets", sub: "מאפים", emoji: "🍪", bg: "#fff4d6", name: "פלטת מיקס עוגיות", size: "כ-48 יח'", desc: "מגוון עוגיות." },
+  { id: "k-cornetto", cat: "sweets", sub: "מאפים", emoji: "🥐", bg: "#fff4d6", image: C + "cornetto.jpg", name: "פלטת קורנטו", size: "16 יח'",
     desc: "קרואסוני חמאה בקרם שוקולד, פיסטוק ורושרס." },
-  { id: "k-fruit", cat: "sweets", emoji: "🍇", bg: "#e3f0d9", image: C + "fruit-a.jpg", more: [C + "fruit-b.jpg", C + "fruit-c.jpg"], name: "פלטת פירות", desc: "מגוון פירות העונה." },
+  { id: "k-fruit", cat: "sweets", sub: "פירות", emoji: "🍇", bg: "#e3f0d9", image: C + "fruit-a.jpg", more: [C + "fruit-b.jpg", C + "fruit-c.jpg"], name: "פלטת פירות", desc: "מגוון פירות העונה." },
 
   // משקאות
   { id: "h-coffee", cat: "hot", emoji: "☕", bg: "#f3ecdf", name: "ערכת קפה", size: "ל-30 סועדים", desc: "ערכת קפה מלאה, כולל 4 קרטוני חלב לבחירה." },
@@ -300,7 +301,7 @@ function tileImg(it) {
 
 // כרטיס קטן לרשת (מגשי אירוח): תמונה, שם, גודל וכפתור + . לחיצה פותחת חלון גדול עם הכל
 function itemTile(it) {
-  return `<article class="o-tile" data-item="${it.id}">
+  return `<article class="o-tile" data-item="${it.id}"${it.sub ? ` data-sub="${esc(it.sub)}"` : ""}>
     <button type="button" class="o-tile-media" data-view="${it.id}" aria-label="פרטים: ${esc(it.name)}">${tileImg(it)}</button>
     <div class="o-tile-body">
       <button type="button" class="o-tile-name" data-view="${it.id}">${esc(it.name)}</button>
@@ -313,6 +314,10 @@ function itemTile(it) {
 }
 
 function renderSections() {
+  renderSectionsInner();
+  applySubs();
+}
+function renderSectionsInner() {
   const cats = CATS.filter((c) => c.mode === mode);
   $$("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   $("[data-cats]").innerHTML = cats.map((c, i) =>
@@ -322,12 +327,40 @@ function renderSections() {
     const body = items.length
       ? items.map((it, i) => (it.group && it.group !== (items[i - 1] || {}).group ? `<h3 class="o-group">${esc(it.group)}</h3>` : "") + (c.mode === "events" ? itemTile(it) : itemRow(it))).join("")
       : `<div class="o-soon"><span aria-hidden="true">🥐</span><p>המנות בקטגוריה הזו יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`;
+    if (c.subs) {
+      const cur = subChoice[c.id] || c.subs[0];
+      const soon = c.subs.filter((sb) => !items.some((it) => it.sub === sb)).map((sb) =>
+        `<div class="o-soon" data-sub="${esc(sb)}"><span aria-hidden="true">🥐</span><p>המנות כאן יעלו בקרוב.<br>רוצים כבר עכשיו? כתבו לנו בהערות להזמנה או בוואטסאפ.</p></div>`).join("");
+      return `<section class="o-section o-has-subs" id="cat-${c.id}" data-section="${c.id}">
+      <h2 class="o-vh">${c.title}</h2>
+      <nav class="o-subcats" aria-label="סוגי ${esc(c.title)}"><div class="o-subcats-track">${c.subs.map((sb) =>
+        `<button type="button" data-subcat="${esc(sb)}" data-subcat-for="${c.id}" aria-pressed="${sb === cur}">${esc(sb)}</button>`).join("")}</div></nav>
+      <div class="o-list o-grid" data-sub-list="${c.id}">${body}${soon}</div>
+    </section>`;
+    }
     return `<section class="o-section" id="cat-${c.id}" data-section="${c.id}">
       <h2>${c.title}</h2>${c.sub ? `<p class="o-sub">${c.sub}</p>` : ""}
       ${c.banner ? `<img class="o-banner" src="${esc(c.banner)}" alt="" loading="lazy">` : ""}
       <div class="o-list${c.mode === "events" ? " o-grid" : ""}">${body}</div>
     </section>`;
   }).join("");
+}
+
+// קטגוריות-משנה (למשל בקינוחים): מציגים רק את המנות של הכפתור שנבחר
+const subChoice = {};
+function applySubs() {
+  $$("[data-sub-list]").forEach((list) => {
+    const cid = list.dataset.subList;
+    const c = CATS.find((x) => x.id === cid);
+    const cur = subChoice[cid] || c.subs[0];
+    list.querySelectorAll("[data-sub]").forEach((el) => { el.hidden = el.dataset.sub !== cur; });
+    $$(`[data-subcat-for="${cid}"]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset.subcat === cur));
+  });
+}
+// גובה הבר העליון – כדי שבר הקינוחים יידבק בדיוק מתחתיו
+function setHeaderVar() {
+  const h = $(".o-header");
+  if (h) document.documentElement.style.setProperty("--o-hdr", `${Math.round(h.getBoundingClientRect().height)}px`);
 }
 
 // מעבר בין "מגשי אירוח לאירועים" ל"הזמנה אישית" (הסל משותף לשניהם)
@@ -519,6 +552,8 @@ function initScrollSpy() {
 
 /* ---------- אתחול ---------- */
 function init() {
+  setHeaderVar();
+  window.addEventListener("resize", setHeaderVar);
   renderSections();
   initGalleries();
   cart.load();
@@ -530,6 +565,18 @@ function init() {
   $$("[data-phone-text]").forEach((s) => { s.textContent = CONFIG.phoneDisplay; });
 
   document.addEventListener("click", (e) => {
+    const sc = e.target.closest("[data-subcat]");
+    if (sc) {
+      subChoice[sc.dataset.subcatFor] = sc.dataset.subcat;
+      applySubs();
+      // מרכזים את הכפתור בבר, ואם גללנו מתחת לתחילת הקטגוריה – חוזרים לראש המנות
+      const tr = sc.parentElement, ar = sc.getBoundingClientRect(), trr = tr.getBoundingClientRect();
+      tr.scrollTo({ left: tr.scrollLeft + (ar.left + ar.width / 2) - (trr.left + trr.width / 2), behavior: "smooth" });
+      const sec = sc.closest("[data-section]");
+      const top = sec.getBoundingClientRect().top + window.scrollY - $(".o-header").getBoundingClientRect().height - 8;
+      if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top, behavior: "smooth" });
+      return;
+    }
     const md = e.target.closest("[data-mode]");
     if (md) { setMode(md.dataset.mode); return; }
     const view = e.target.closest("[data-view]");
